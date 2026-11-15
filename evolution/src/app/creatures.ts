@@ -8,20 +8,29 @@
  *   antennae             the three sensor rays; length = senseRange
  *   tail beat            current speed
  *   birth / dissolution  actual birth and death events of the simulation
+ * These are visual encodings of data, not mechanics: in models 1-3 no drawn shape feeds a force.
+ *
+ * Model 4 reads ph.morph for functional appendage dimensions and orientation. The creator's
+ * original bean/polygon/petal silhouettes, proportions and internal textures remain class signatures,
+ * not extra mechanical structures. Attachment bases fit the art membrane; selection shows
+ * the exact mechanical ellipse and appendages. The legacy
+ * decorative tail is omitted; only the functional appendages are drawn.
  * Bodies are cached as sprites per organism (genome is fixed for life).
  */
 import {
   Rng, TRAITS, N_TRAITS, T_SPEED, T_SENSE, T_INVEST,
-  type Simulation, type Organism,
+  SHAPE_FILL, type Simulation, type Organism, type Morphology,
 } from '../sim';
 import type { Camera } from './camera';
 import { coloursOf, pigmentCss } from './palette';
-import { particleCounts } from './anatomy';
+import { particleCounts, sensoryInterior, type SensoryInterior } from './anatomy';
 
 const TAU = Math.PI * 2;
 const INK = '#2a1745';
 
-interface Shape { a: number; b: number; ext: number; pts: number[]; polygon?: boolean }
+/** One drawn appendage blade in body-local units: base, tip, and the two side control points. */
+export interface Blade { bx: number; by: number; tx: number; ty: number; c1x: number; c1y: number; c2x: number; c2y: number; kind: number }
+interface Shape { interior?: SensoryInterior; visualCount?: number; a: number; b: number; ext: number; pts: number[]; polygon?: boolean; blades?: Blade[] }
 interface Sprite { c: HTMLCanvasElement; res: number; key: number; ext: number }
 interface Vis {
   px: number; py: number; ph: number; // pose before the last tick
@@ -40,8 +49,59 @@ export const BODY_SCALE = 1.5;
 const norm = (i: number, v: number) => (v - TRAITS[i].min) / (TRAITS[i].max - TRAITS[i].min);
 const wrap = (a: number) => (a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a);
 
+/**
+ * Model 4 geometry, read only from the developed Morphology. Lengths are the model's lengths times
+ * R (body radius x BODY_SCALE). A blade is two quadratic curves from base to tip; the side control
+ * offset is chosen so the drawn area equals the model's blade area (SHAPE_FILL x length x width).
+ */
+export function bladesOf(m: Morphology, R: number): Blade[] {
+  const se = Math.sqrt(m.elong), a = R * se, b = R / se, out: Blade[] = [];
+  for (const ap of m.appendages) for (const side of ap.paired ? [1, -1] : [1]) {
+    const bx = a * Math.cos(ap.theta), by = side * b * Math.sin(ap.theta);
+    const dx = Math.cos(ap.axis), dy = side * Math.sin(ap.axis);
+    const L = ap.len * R, c = SHAPE_FILL * 1.5 * ap.wid * R; // area of both lobes = 2 L c / 3
+    const u = 0.3 + 0.4 * (1 - ap.kind); // fins are widest near the base, fronds near the tip
+    const mx = bx + dx * L * u, my = by + dy * L * u;
+    out.push({ bx, by, tx: bx + dx * L, ty: by + dy * L, c1x: mx - dy * c, c1y: my + dx * c, c2x: mx + dy * c, c2y: my - dx * c, kind: ap.kind });
+  }
+  return out;
+}
+
+/** Project a functional blade's attachment onto the original art membrane. This only
+ * translates the blade: its length, width, axis, area and kind are unchanged. Selection
+ * overlays the exact mechanical ellipse and attachment geometry for inspection. */
+export function attachToOutline(bl: Blade, pts: number[]): Blade {
+  const cross = (ax: number, ay: number, bx: number, by: number) => ax*by-ay*bx;
+  let reach = Infinity;
+  for (let i=0;i<pts.length;i+=2) {
+    const j=(i+2)%pts.length, x=pts[i],y=pts[i+1],ex=pts[j]-x,ey=pts[j+1]-y;
+    const den=cross(bl.bx,bl.by,ex,ey);
+    if (Math.abs(den)<1e-12) continue;
+    const ray=cross(x,y,ex,ey)/den, edge=cross(x,y,bl.bx,bl.by)/den;
+    if (ray>=0 && edge>=0 && edge<=1) reach=Math.min(reach,ray);
+  }
+  if (!Number.isFinite(reach)) return bl;
+  // A small inset keeps the antialiased membrane and blade visibly joined.
+  const dx=bl.bx*(reach*.97-1),dy=bl.by*(reach*.97-1);
+  return {...bl,bx:bl.bx+dx,by:bl.by+dy,tx:bl.tx+dx,ty:bl.ty+dy,c1x:bl.c1x+dx,c1y:bl.c1y+dy,c2x:bl.c2x+dx,c2y:bl.c2y+dy};
+}
+
 export function shapeOf(o: Organism): Shape {
   const t = o.ph.traits, R = o.ph.radius * BODY_SCALE;
+  if (o.ph.morph) {
+    const m = o.ph.morph;
+    // Preserve the established bean / polygon / petal art direction. These class signatures
+    // are presentation only: model 4's mechanics still use the developed body ellipse.
+    // Do not resurrect legacy corner/lobe genes, costs, or the unused maxSpeed locus.
+    const visualCount = o.type === 1 ? 5 : o.type === 2 ? 4 : 0;
+    const traits = t.slice(); traits[T_SPEED] = (TRAITS[T_SPEED].min + TRAITS[T_SPEED].max) / 2;
+    const legacy = shapeOf({ ...o, corners: o.type === 1 ? visualCount : 0, lobes: o.type === 2 ? visualCount : 0, ph: { ...o.ph, traits, morph: undefined } });
+    const { a, b, pts } = legacy;
+    const blades = bladesOf(m, R).map(bl => attachToOutline(bl,pts));
+    let reach = Math.max(a, ...Array.from({length:pts.length / 2}, (_,i)=>Math.hypot(pts[2*i],pts[2*i+1])));
+    for (const bl of blades) reach = Math.max(reach, Math.hypot(bl.tx, bl.ty), Math.hypot(bl.c1x, bl.c1y), Math.hypot(bl.c2x, bl.c2y));
+    return { a, b, ext: reach * 1.12 + 1, pts, blades, polygon: legacy.polygon, visualCount, interior: sensoryInterior(o,visualCount) };
+  }
   if (o.type === 1 || o.type === 2) {
     const count = o.type === 1 ? o.corners : o.lobes;
     const n = o.type === 1 ? count : count * 24;
@@ -98,9 +158,20 @@ function outline(ctx: CanvasRenderingContext2D, pts: number[], polygon = false):
 }
 
 /** Paint a body (no nucleus) in local coordinates: +x = heading. */
-function paintBody(ctx: CanvasRenderingContext2D, o: Organism, sh: Shape, pxPerUnit: number): void {
+function paintBody(ctx: CanvasRenderingContext2D, o: Organism, sh: Shape, pxPerUnit: number, includeInternal=true): void {
   const { cool, warm } = coloursOf(o.ph.traits, o.type);
   const { a, b, pts } = sh;
+  // model 4 appendages, behind the body: cool translucent fins (propulsive), warm petals (absorptive)
+  for (const bl of sh.blades ?? []) {
+    ctx.beginPath();
+    ctx.moveTo(bl.bx, bl.by); ctx.quadraticCurveTo(bl.c1x, bl.c1y, bl.tx, bl.ty); ctx.quadraticCurveTo(bl.c2x, bl.c2y, bl.bx, bl.by);
+    const k = bl.kind, hue = ((warm.h + (((cool.h - warm.h + 540) % 360) - 180) * k) + 360) % 360;
+    ctx.fillStyle = `hsla(${hue},${warm.s + (cool.s - warm.s) * k}%,${warm.l + (cool.l - warm.l) * k + 4}%,${0.62 + 0.2 * (1 - k)})`;
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.6 / pxPerUnit * 1.5, a * 0.045);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.stroke();
+  }
   // pale membrane halo, as in the concept art
   outline(ctx, pts, sh.polygon);
   ctx.lineWidth = Math.max(0.9, a * 0.28);
@@ -134,33 +205,64 @@ function paintBody(ctx: CanvasRenderingContext2D, o: Organism, sh: Shape, pxPerU
   ctx.fillStyle = rg;
   ctx.fillRect(-a * 1.2, -b * 1.2, a * 2.4, b * 2.4);
   ctx.restore();
-  // Internal structures are clipped to the membrane and cached with the inherited body.
+  if(includeInternal)paintInternal(ctx,o,sh,pxPerUnit,0);
+  outline(ctx, pts, sh.polygon);
+  ctx.lineWidth = Math.max(0.6 / pxPerUnit * 1.5, a * 0.06);
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.stroke();
+}
+
+function paintInternal(ctx:CanvasRenderingContext2D,o:Organism,sh:Shape,pxPerUnit:number,t:number):void {
+  const {a,b,pts}=sh,{cool}=coloursOf(o.ph.traits,o.type);
+  // Internal structures are clipped to the membrane and animated without changing inherited counts.
   if (o.type !== 0) {
+    const count = sh.visualCount ?? (o.type === 1 ? o.corners : o.lobes);
     ctx.save(); outline(ctx, pts, sh.polygon); ctx.clip();
-    if (o.type === 1) {
+    if (sh.interior) {
+      const layout = sh.interior;
+      ctx.strokeStyle = `hsla(${cool.h},45%,42%,.46)`;
+      ctx.fillStyle = `hsla(${cool.h},48%,39%,.67)`;
+      ctx.lineWidth = Math.max(.5 / pxPerUnit,a*.035);
       ctx.beginPath();
-      for (let i = 0; i < o.corners; i++) {
+      for (const end of layout.filaments) {
+        const x=end.x*a,y=end.y*b;
+        ctx.moveTo(-a*.1,-b*.05);
+        ctx.quadraticCurveTo(x*.45,y*.45,x,y);
+      }
+      ctx.stroke(); ctx.beginPath();
+      for (const end of layout.filaments) { const x=end.x*a,y=end.y*b,r=a*.065; ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU); }
+      for (const p of layout.particles) {
+        const x=p.x*a+Math.sin(t*.85+p.phase)*a*.025,y=p.y*b+Math.sin(t*1.1+p.phase*1.3)*b*.025,r=a*.055;
+        ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU);
+      }
+      ctx.fill();
+    } else if (o.type === 1) {
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
         ctx.moveTo(-a * .1, -b * .05);
-        ctx.lineTo(pts[i * 2] * .73, pts[i * 2 + 1] * .73);
+        const x=pts[i*2]*.73,y=pts[i*2+1]*.73,sway=Math.sin(t*1.25+o.id+i*1.8)*a*.12;
+        ctx.quadraticCurveTo(x*.45-y*.12+sway,y*.45+x*.12-sway,x,y);
       }
       ctx.lineWidth = Math.max(.5 / pxPerUnit, a * .035);
       ctx.strokeStyle = `hsla(${cool.h},45%,42%,.46)`; ctx.stroke();
       ctx.fillStyle = `hsla(${cool.h},50%,42%,.65)`;
       ctx.beginPath();
-      for (let i = 0; i < o.corners; i++) {
+      for (let i = 0; i < count; i++) {
         const x = pts[i * 2] * .73, y = pts[i * 2 + 1] * .73, r = a * .065;
         ctx.moveTo(x + r,y); ctx.arc(x,y,r,0,TAU);
       }
       ctx.fill();
     } else {
-      const counts = particleCounts(o);
+      const counts = particleCounts(sh.visualCount ? {...o,lobes:count} : o);
       ctx.fillStyle = `hsla(${cool.h},48%,39%,.67)`;
       ctx.beginPath();
       for (let lobe = 0; lobe < counts.length; lobe++) {
-        const angle = lobe / o.lobes * TAU, c = Math.cos(angle), s = Math.sin(angle);
+        const angle = lobe / count * TAU, c = Math.cos(angle), s = Math.sin(angle);
         for (let j = 0; j < counts[lobe]; j++) {
           const radial = a * (.68 + (j % 2) * .16), side = a * (j === 0 ? 0 : j === 1 ? -.16 : .16);
-          const x = c * radial - s * side, y = s * radial + c * side, r = a * .055;
+          const phase=o.id+lobe*2.1+j*1.7;
+          const driftR=a*.055*Math.sin(t*.85+phase),driftS=a*.065*Math.sin(t*1.1+phase*1.3);
+          const x = c * (radial+driftR) - s * (side+driftS), y = s * (radial+driftR) + c * (side+driftS), r = a * .055;
           ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,TAU);
         }
       }
@@ -168,19 +270,15 @@ function paintBody(ctx: CanvasRenderingContext2D, o: Organism, sh: Shape, pxPerU
     }
     ctx.restore();
   }
-  outline(ctx, pts, sh.polygon);
-  ctx.lineWidth = Math.max(0.6 / pxPerUnit * 1.5, a * 0.06);
-  ctx.strokeStyle = 'rgba(255,255,255,.9)';
-  ctx.stroke();
 }
 
-function buildSprite(o: Organism, sh: Shape, res: number): Sprite {
+function buildSprite(o: Organism, sh: Shape, res: number, includeInternal=true): Sprite {
   const c = document.createElement('canvas');
   const size = Math.max(4, Math.ceil(sh.ext * 2 * res));
   c.width = c.height = size;
   const ctx = c.getContext('2d')!;
   ctx.setTransform(res, 0, 0, res, size / 2, size / 2);
-  paintBody(ctx, o, sh, res);
+  paintBody(ctx, o, sh, res, includeInternal);
   return { c, res, key: res, ext: sh.ext };
 }
 
@@ -271,7 +369,8 @@ export class Creatures {
       }
       v.lx = x; v.ly = y; v.lh = hh;
       v.phase += dt * (1.2 + 9 * o.speed);
-      if (x < x0 - margin || x > x1 + margin || y < y0 - margin || y > y1 + margin) continue;
+      const reach = Math.max(margin, v.shape.ext);
+      if (x < x0 - reach || x > x1 + reach || y < y0 - reach || y > y1 + reach) continue;
       poses.push({ o, v, x, y, h: hh, sc, al });
     }
 
@@ -299,22 +398,24 @@ export class Creatures {
     ctx.beginPath();
     for (const p of poses) {
       const { o, v, x, y, h, sc } = p;
-      if (o.type !== 0) continue;
+      const morph = o.ph.morph;
+      if (o.type !== 0) continue; // other classes express sensing through their existing internal structures
       const sh = v.shape;
       const len = o.ph.traits[T_SENSE] * 0.26 * sc;
-      const sway = Math.sin(t * 1.3 + o.id) * 0.1;
-      for (const an of [-sa, 0, sa]) {
-        const bx = x + (Math.cos(h) * Math.cos(an) * sh.a - Math.sin(h) * Math.sin(an) * sh.b) * 0.85 * sc;
-        const by = y + (Math.sin(h) * Math.cos(an) * sh.a + Math.cos(h) * Math.sin(an) * sh.b) * 0.85 * sc;
-        const d = h + an * 1.15 + sway;
+      const sway = morph ? 0 : Math.sin(t * 1.3 + o.id) * 0.1;
+      const spread = morph ? Math.atan2(o.ph.spreadSin!, o.ph.spreadCos!) : sa; // model 4: the organism's own sensor half-angle
+      for (const an of [-spread, 0, spread]) {
+        const bx = morph ? x + Math.cos(h) * (o.ph.front ?? 0) * sc : x + (Math.cos(h) * Math.cos(an) * sh.a - Math.sin(h) * Math.sin(an) * sh.b) * 0.85 * sc;
+        const by = morph ? y + Math.sin(h) * (o.ph.front ?? 0) * sc : y + (Math.sin(h) * Math.cos(an) * sh.a + Math.cos(h) * Math.sin(an) * sh.b) * 0.85 * sc;
+        const d = h + an * (morph ? 1 : 1.15) + sway;
         const ex = bx + Math.cos(d) * len, ey = by + Math.sin(d) * len;
         const curl = 0.22 * len * (an === 0 ? Math.sin(t + o.id) : Math.sign(an));
         ctx.moveTo(bx, by);
-        if (fine) ctx.quadraticCurveTo((bx + ex) / 2 - Math.sin(d) * curl, (by + ey) / 2 + Math.cos(d) * curl, ex, ey);
+        if (fine && !morph) ctx.quadraticCurveTo((bx + ex) / 2 - Math.sin(d) * curl, (by + ey) / 2 + Math.cos(d) * curl, ex, ey);
         else ctx.lineTo(ex, ey);
         tips.push(ex, ey);
       }
-      if (o.type !== 0) continue; // polygon / lobes are not extra locomotion organs
+      if (o.type !== 0 || morph) continue; // polygon / lobes are not locomotion organs; model 4 draws its real appendages
       // tail: beats with current speed
       const tl = sh.a * (0.8 + 0.9 * norm(T_SPEED, o.ph.traits[T_SPEED])) * sc;
       const amp = sh.b * 0.45 * sc * Math.min(1, o.speed);
@@ -388,13 +489,29 @@ export class Creatures {
       ctx.arc(p.x, p.y, R, 0, TAU);
       ctx.stroke();
       if (id === selected) {
+        if (p.o.ph.morph) {
+          // Class silhouette is the creator's visual signature; expose the mechanical body
+          // ellipse on selection, at the same display magnification as its appendages; the art contour keeps its original proportions.
+          ctx.setLineDash([2 / k, 3 / k]);
+          ctx.strokeStyle = 'rgba(42,23,69,.45)';
+          const radius = p.o.ph.radius * BODY_SCALE, se = Math.sqrt(p.o.ph.morph.elong);
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.h);
+          ctx.beginPath(); ctx.ellipse(0,0,radius*se,radius/se,0,0,TAU); ctx.stroke();
+          ctx.beginPath();
+          for (const bl of bladesOf(p.o.ph.morph,radius)) {
+            ctx.moveTo(bl.bx,bl.by); ctx.quadraticCurveTo(bl.c1x,bl.c1y,bl.tx,bl.ty); ctx.quadraticCurveTo(bl.c2x,bl.c2y,bl.bx,bl.by);
+          }
+          ctx.stroke(); ctx.restore();
+        }
         // true sensor reach
         ctx.setLineDash([1 / k * dpr, 5 / k * dpr]);
         ctx.strokeStyle = 'rgba(42,23,69,.35)';
         ctx.beginPath();
-        for (const an of [-sa, 0, sa]) {
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + Math.cos(p.h + an) * p.o.ph.traits[T_SENSE], p.y + Math.sin(p.h + an) * p.o.ph.traits[T_SENSE]);
+        const pm = p.o.ph.morph, front = p.o.ph.front ?? 0, spread = pm ? Math.atan2(p.o.ph.spreadSin!, p.o.ph.spreadCos!) : sa;
+        const sx = p.x + Math.cos(p.h) * front, sy = p.y + Math.sin(p.h) * front; // model 4 rays leave the anterior tip
+        for (const an of [-spread, 0, spread]) {
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(p.h + an) * p.o.ph.traits[T_SENSE], sy + Math.sin(p.h + an) * p.o.ph.traits[T_SENSE]);
         }
         ctx.stroke();
       }
@@ -417,23 +534,25 @@ export function portrait(cv: HTMLCanvasElement, o: Organism, sensorAngle: number
   let cached = portraits.get(o);
   if (!cached) { cached = { shape: shapeOf(o) }; portraits.set(o, cached); }
   const sh = cached.shape;
+  const morph = o.ph.morph;
+  if (morph) sensorAngle = Math.atan2(o.ph.spreadSin!, o.ph.spreadCos!);
   const len = o.type === 0 ? o.ph.traits[T_SENSE] * 0.26 : 0;
-  const span = sh.a * 2.1 + len;
+  const span = morph ? sh.ext * 2 + len : sh.a * 2.1 + len;
   const k = Math.min((W * 0.86) / span, (H * 0.8) / (sh.ext * 2 + len * 0.9)) * dpr;
   const cx = (W * dpr) / 2 - len * 0.45 * k, cy = (H * dpr) / 2;
   ctx.setTransform(k, 0, 0, k, cx, cy);
   ctx.lineCap = 'round';
   ctx.beginPath();
   for (const an of o.type === 0 ? [-sensorAngle, 0, sensorAngle] : []) {
-    const bx = Math.cos(an) * sh.a * 0.85, by = Math.sin(an) * sh.b * 0.85;
-    const d = an * 1.15 + Math.sin(t * 1.3) * 0.08;
+    const bx = morph ? o.ph.front ?? 0 : Math.cos(an) * sh.a * 0.85, by = morph ? 0 : Math.sin(an) * sh.b * 0.85;
+    const d = morph ? an : an * 1.15 + Math.sin(t * 1.3) * 0.08;
     const ex = bx + Math.cos(d) * len, ey = by + Math.sin(d) * len;
     const curl = 0.22 * len * (an === 0 ? Math.sin(t) : Math.sign(an));
     ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo((bx + ex) / 2 - Math.sin(d) * curl, (by + ey) / 2 + Math.cos(d) * curl, ex, ey);
+    if (morph) ctx.lineTo(ex, ey); else ctx.quadraticCurveTo((bx + ex) / 2 - Math.sin(d) * curl, (by + ey) / 2 + Math.cos(d) * curl, ex, ey);
   }
   const tl = sh.a * (0.8 + 0.9 * norm(T_SPEED, o.ph.traits[T_SPEED]));
-  for (const off of o.type === 0 ? [-0.28, 0.28] : []) {
+  for (const off of o.type === 0 && !morph ? [-0.28, 0.28] : []) {
     const bx = -Math.cos(off) * sh.a * 0.9, by = -Math.sin(off) * sh.a * 0.9;
     ctx.moveTo(bx, by);
     for (let j = 1; j <= 8; j++) {
@@ -446,10 +565,11 @@ export function portrait(cv: HTMLCanvasElement, o: Organism, sensorAngle: number
   ctx.stroke();
   const res = Math.min(48, Math.pow(2, Math.ceil(Math.log2(Math.max(1, k)))));
   if (!cached.sprite || cached.sprite.key !== res) {
-    cached.sprite = buildSprite(o, sh, Math.min(res, 512 / (sh.ext * 2)));
+    cached.sprite = buildSprite(o, sh, Math.min(res, 512 / (sh.ext * 2)), false);
     cached.sprite.key = res;
   }
   ctx.drawImage(cached.sprite.c, -sh.ext, -sh.ext, sh.ext * 2, sh.ext * 2);
+  paintInternal(ctx,o,sh,k/dpr,t);
   ctx.beginPath();
   nucleus(ctx, 0, 0, 0, sh, o.energy / o.ph.capacity, 1);
   ctx.fillStyle = INK;

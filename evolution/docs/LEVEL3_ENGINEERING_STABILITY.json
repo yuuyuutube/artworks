@@ -1,0 +1,42 @@
+{
+  "node": "v16.20.2",
+  "arena": "300x200, 60 founders, default model 4 rules",
+  "rows": [
+    {
+      "seed": 6,
+      "tick": 51000,
+      "population": 202,
+      "births": 18233,
+      "lineage": 659,
+      "finite": true,
+      "ledgerRelativeError": 1.958106224926483e-11,
+      "restoredIdentically": true,
+      "ms": 4370.593375205994,
+      "hash": 3175776491
+    },
+    {
+      "seed": 17,
+      "tick": 51000,
+      "population": 149,
+      "births": 13483,
+      "lineage": 404,
+      "finite": true,
+      "ledgerRelativeError": 1.9109116960480096e-11,
+      "restoredIdentically": true,
+      "ms": 4699.850166320801,
+      "hash": 2797220045
+    },
+    {
+      "seed": 29,
+      "tick": 51000,
+      "population": 307,
+      "births": 23374,
+      "lineage": 786,
+      "finite": true,
+      "ledgerRelativeError": 2.482492482729893e-11,
+      "restoredIdentically": true,
+      "ms": 11135.52041721344,
+      "hash": 2527621683
+    }
+  ]
+}

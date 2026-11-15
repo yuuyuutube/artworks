@@ -1,0 +1,60 @@
+{
+ "node": "v16.20.2",
+ "arena": "960x640 default",
+ "rows": [
+  {
+   "model": 3,
+   "founders": 240,
+   "startPop": 440,
+   "endPop": 1249,
+   "ms": 463.7022924423218,
+   "ticksPerSecond": 2156.556084148293,
+   "organismUpdatesPerSecond": 1969162.143216227
+  },
+  {
+   "model": 3,
+   "founders": 700,
+   "startPop": 1272,
+   "endPop": 1427,
+   "ms": 559.4344582557678,
+   "ticksPerSecond": 1787.5194944513232,
+   "organismUpdatesPerSecond": 2505442.736527303
+  },
+  {
+   "model": 3,
+   "founders": 1500,
+   "startPop": 2571,
+   "endPop": 1528,
+   "ms": 658.2409172058105,
+   "ticksPerSecond": 1519.2006055243942,
+   "organismUpdatesPerSecond": 2517459.727411446
+  },
+  {
+   "model": 4,
+   "founders": 240,
+   "startPop": 438,
+   "endPop": 1049,
+   "ms": 336.0090413093567,
+   "ticksPerSecond": 2976.1103930513596,
+   "organismUpdatesPerSecond": 2088994.3832010033
+  },
+  {
+   "model": 4,
+   "founders": 700,
+   "startPop": 1198,
+   "endPop": 1382,
+   "ms": 487.39358282089233,
+   "ticksPerSecond": 2051.729926792,
+   "organismUpdatesPerSecond": 2284603.3252128186
+  },
+  {
+   "model": 4,
+   "founders": 1500,
+   "startPop": 2334,
+   "endPop": 1468,
+   "ms": 603.3872919082642,
+   "ticksPerSecond": 1657.3103434734498,
+   "organismUpdatesPerSecond": 2283379.213444667
+  }
+ ]
+}

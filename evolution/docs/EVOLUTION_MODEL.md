@@ -2,6 +2,8 @@
 
 ## Model versions (STAGE 3)
 
+**模型 4（功能性形態）**：身體的附肢與比例由基因發育而來，並決定速度、轉向、攝食上限與組織成本。以 `morphConfig()` 或網址 `?model=4` 開啟；新世界預設仍為模型 3。完整規則見 [MORPHOLOGY_MODEL](MORPHOLOGY_MODEL.md)、[MORPHOLOGY_GENETICS](MORPHOLOGY_GENETICS.md)、[MORPHOLOGY_PHYSICS](MORPHOLOGY_PHYSICS.md)。本文件以下內容描述模型 1–3，未因模型 4 而改變。
+
 **後續運動更新：新世界預設已升為 model 3**，在 model 2 生態上加入 speed/R 最小轉動半徑。舊模型／快照保持原規則，詳見 [EXPERIENCE_UPDATE](EXPERIENCE_UPDATE.md)。以下段落保留 model 2 基準，原長期實驗尚未全部重跑為模型 3。
 
 The **model 2 baseline** has A and B resources, three designed founder ecological types, independently inherited corner/lobe counts, and corpse reserve dissipation. The detailed implemented equations and coefficients are in [EXPERIMENT_DESIGN](EXPERIMENT_DESIGN.md); metric definitions in [EVOLUTIONARY_METRICS](EVOLUTIONARY_METRICS.md), lineage retention in [LINEAGE_MODEL](LINEAGE_MODEL.md). These documents describe abstract artificial-life rules, not biological claims.

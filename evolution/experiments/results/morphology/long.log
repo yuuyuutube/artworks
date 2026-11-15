@@ -1,0 +1,6 @@
+functional seed 3: t=1000000 pop=486 types=214/272/0 gen=1076 slots=1.65 vmax=1.66 top=A---|P:272 4105 ticks/s
+functional seed 1: t=1000000 pop=441 types=195/246/0 gen=1113 slots=1.88 vmax=1.62 top=--A-|-:165 3968 ticks/s
+functional seed 2: t=1000000 pop=600 types=0/600/0 gen=1020 slots=2.57 vmax=1.33 top=--AA|A:297 3196 ticks/s
+neutral seed 1: t=1000000 pop=747 types=371/376/0 gen=1010 slots=3.53 vmax=1.70 top=P--A|A:336 2979 ticks/s
+neutral seed 3: t=1000000 pop=787 types=436/351/0 gen=1004 slots=1.94 vmax=0.93 top=--P-|-:396 2923 ticks/s
+neutral seed 2: t=1000000 pop=835 types=371/464/0 gen=956 slots=0.91 vmax=0.26 top=----|-:443 2861 ticks/s

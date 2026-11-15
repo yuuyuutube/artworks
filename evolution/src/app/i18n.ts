@@ -1,15 +1,15 @@
 export type UiLanguage='zh'|'en';
 let language:UiLanguage='zh';
-try {if(typeof localStorage!=='undefined'&&localStorage.getItem('evolution-data-language')==='en')language='en';}catch{}
+// The language picker is temporarily hidden; always start in Traditional Chinese.
 export const getLanguage=()=>language;
 export const t=(zh:string,en:string)=>language==='zh'?zh:en;
 export const typeName=(type:number)=>t(['橘藍游動型','藍綠節能型','粉橘多瓣型'][type]??'未知類別',['Mobile forager','Conservative grazer','Multi-lobed generalist'][type]??'Unknown type');
 
 /** Only the data instruments are bilingual. The observer's Chinese journal is preserved verbatim. */
 const MESSAGES:Record<string,string>={
-  'Field notes':'研究筆記','The population':'族群觀察','Specimen':'個體資料','Close':'關閉',
-  'Climate & experiments':'環境與實驗','Show or hide climate controls':'展開或收起環境與實驗',
-  'Population field notes':'族群研究筆記','Size':'體型','Top speed':'最高游速','Sensing range':'感知範圍','Breeds at':'繁殖門檻','Gives offspring':'子代投資',
+  'Experiment data':'實驗數據','The population':'族群觀察','Specimen':'個體資料','Close':'關閉',
+  'Change environment':'改變環境','Show or hide environment controls':'展開或收起改變環境',
+  'Population experiment data':'族群實驗數據','Size':'體型','Top speed':'最高游速','Sensing range':'感知範圍','Breeds at':'繁殖門檻','Gives offspring':'子代投資',
   'Lineage colour':'家族色彩','neutral':'中性特徵','Lineage & genome':'家族與基因','Recorded ancestor morphology preview':'祖先外形紀錄預覽',
   'living now':'目前現存','mean generation':'平均世代','ticks per generation':'每世代步數','founding lineages left':'仍延續的起始家族','resource / fertile capacity now':'食物存量／肥沃容量','mean energy / body capacity now':'平均能量／身體容量','births per 1000 ticks':'每千步出生數','deaths per 1000 ticks':'每千步死亡數',
   'ticks old':'存活步數','offspring':'子代數','world units / tick':'距離／步','energy reserve':'能量儲備',
@@ -44,7 +44,7 @@ const MESSAGES:Record<string,string>={
   'orange–blue oval = forager; blue–green polygon = grazer; pink–orange lobes = generalist. Within-family tint uses two neutral inherited markers.':'橘藍橢圓為游動型，藍綠多角為節能型，粉橘多瓣為多瓣型。同類內的色澤隨兩個中性遺傳標記變化。',
   'inherited integer traits, changed only at birth; affect uptake, maintenance and construction. More is not always better.':'可遺傳的整數特徵，只在新生子代改變；影響取食、維持與建造代價，並非越多越好。',
   'energy reserve metaphor, not a simulated organ':'深淺與大小用來閱讀能量儲備，不能直接推論核內的其他生理活動。',
-  'blue = A, green tint = B. Smoothed decorative maps; motes are not countable food items. Read availability in field notes.':'藍色為A類食物，綠色調為B類。水域經過柔化呈現，微粒不等於可逐顆計數的食物；實際豐度請看研究讀數。',
+  'blue = A, green tint = B. Smoothed decorative maps; motes are not countable food items. Read availability in experiment data.':'藍色為A類食物，綠色調為B類。水域經過柔化呈現，微粒不等於可逐顆計數的食物；實際豐度請看研究讀數。',
   'observed births and deaths, shown briefly at low speeds. Model 2 dissipates corpse reserves; legacy model 1 returns them to A.':'在低倍率以短暫分裂與淡去呈現實際出生、死亡。現行觀察箱不回收死亡個體的儲備；早期存檔保留原本的回收規則。',
   'Organisms move using inherited controllers. Births require energy and maturity; deaths arise from starvation or age-dependent random hazard. Three types are designed starting categories, not observed speciation. Diversity is mean raw gene variance, not heterozygosity. Birth/death rates cover the latest recorded interval; lineage and trait statistics use the latest recorded sample. Save a snapshot to preserve interventions; the seed alone reproduces only the initial experiment. Hidden tabs suspend simulation time without catching up. At high speed the frame budget may lower actual tick rate; every executed tick uses the same scientific rules. See docs/STAGE3_REPORT.md for measured evidence.':'行為隨遺傳而來；繁殖需要成熟與足夠能量，死亡可能來自飢餓或隨年齡增加的風險。多樣性指基因變異數，不是雜合度。出生、死亡涵蓋最近紀錄區間，家族與特徵統計採最近樣本。請以快照保存中途介入；種子只重現起始實驗。隱藏分頁暫停，不補跑時間。高倍率可能受效能限制，但每一步規則不變。驗證資料見 docs/STAGE3_REPORT.md。',
   '跟隨牠':'跟隨牠',

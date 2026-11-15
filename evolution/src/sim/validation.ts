@@ -12,7 +12,12 @@ export function validateEnv(env: EnvConfig): void {
   for (const key of ['regrowthRate', 'influx', 'cellCapacity'] as const) finite(env[key], key);
 }
 export function validateConfig(c: SimConfig): void {
-  if (!c || ![1, 2, 3].includes(c.model)) throw new Error('Unsupported model version');
+  if (!c || ![1, 2, 3, 4].includes(c.model)) throw new Error('Unsupported model version');
+  if (c.model === 4) {
+    if (!c.morphology || typeof c.morphology.functional !== 'boolean') throw new Error('Model 4 needs a morphology configuration');
+    for (const [key, value] of Object.entries(c.morphology)) if (key !== 'functional') finite(value, `morphology.${key}`);
+    finite(c.morphology.V0, 'morphology.V0', 1e-12); finite(c.morphology.duplicationRate, 'duplication rate', 0, 1);
+  } else if (c.morphology !== undefined) throw new Error('Only model 4 has a morphology configuration');
   if (c.model === 3 || c.minTurnRadius !== undefined) finite(c.minTurnRadius, 'minimum turning radius');
   finite(c.seed, 'seed', -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
   finite(c.width, 'width', 1); finite(c.height, 'height', 1); finite(c.cellSize, 'cellSize', 1);

@@ -69,3 +69,22 @@ const again = Simulation.restore(JSON.parse(saved));
 Docs: [RESEARCH](docs/RESEARCH.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
 [EVOLUTION_MODEL](docs/EVOLUTION_MODEL.md) · [EXPERIMENTS](docs/EXPERIMENTS.md) ·
 [HANDOFF](docs/HANDOFF.md)
+
+## Model 4 — functional morphology (opt-in)
+
+Open `http://localhost:5183/?model=4` (or build a config with `morphConfig()`) for worlds whose organisms
+have heritable bodies: an elongated core with up to four lateral appendage pairs and a tail. The geometry
+sets speed, turning, drag, intake surface and tissue costs. The renderer keeps the original bean, polygon and petal class silhouettes, with their original compact proportions, and adds the functional appendages. Selection outlines the mechanical core ellipse; decorative class contours add no physics.
+New worlds still default to model 3. Rules: [MORPHOLOGY_MODEL](docs/MORPHOLOGY_MODEL.md); results and
+their limits: [MORPHOLOGY_EXPERIMENTS](docs/MORPHOLOGY_EXPERIMENTS.md).
+
+```sh
+npx vite-node experiments/morphology.ts -- geometry                 # designed bodies, closed-form performance
+npx vite-node experiments/morphology.ts -- evolve functional 1      # one 200000-tick evolution run
+sh experiments/morphology-compete.sh                                # competition assays over saved runs
+python3 experiments/morphology-analyze.py                           # summary.json + printed report
+```
+
+Mission 03 engineering checks and screenshots: [LEVEL3_ENGINEERING_REPORT](docs/LEVEL3_ENGINEERING_REPORT.md).
+Run `npx vite-node experiments/level3-engineering.ts` for seeded stability/restore checks.
+With Vite running, open `/experiments/rendering.html` for a real Canvas renderer benchmark.

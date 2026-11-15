@@ -268,3 +268,22 @@ input[type=checkbox]:disabled { opacity:.45;cursor:default; }
 #spec-favourite{display:inline-flex;align-items:center;gap:5px}
 #spec-favourite svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 #spec-favourite[aria-pressed="true"] svg{fill:currentColor}
+
+/* Author grid layouts must still respect programmatic visibility across model switches. */
+.legend[hidden], .trait[hidden], .trow[hidden] { display: none; }
+
+/* Keep dismissal within reach while each instrument scrolls. The zero-height action
+   row preserves the original heading layout and only intercepts taps on the button. */
+.panel-actions { position:sticky;top:8px;z-index:3;height:0;flex-shrink:0;display:flex;justify-content:flex-end;pointer-events:none; }
+.panel-actions > .close { position:static;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:4px;pointer-events:auto;border:1px solid var(--hair);border-radius:999px;background:rgba(250,245,236,.98);box-shadow:0 2px 8px rgba(42,23,69,.08); }
+#climate.open #climate-toggle { position:sticky;top:0;z-index:3;background:#faf5ec;border-bottom:1px solid var(--hair); }
+
+@media(max-width:900px) {
+  /* Compact climate entry shares the viewing-mode row; opening it restores the card. */
+  #experience-modes { left:16px;transform:none;max-width:calc(100vw - 156px); }
+  #experience-modes button { padding:8px 10px;letter-spacing:.04em; }
+  #climate:not(.open) { left:auto;right:16px;top:auto;bottom:82px;width:max-content;max-width:132px;border-radius:999px;z-index:9; }
+  #climate:not(.open) #climate-toggle { width:auto;padding:9px 12px;font-size:11px;letter-spacing:.04em;white-space:nowrap;min-height:44px; }
+  #climate-toggle::after { margin-left:10px; }
+  #climate.open { z-index:7; }
+}

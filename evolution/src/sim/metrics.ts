@@ -8,7 +8,8 @@
  *   totalBirths     number of birth events so far
  *   meanGeneration  lineage depth: birth events between a living organism and its founder
  */
-import { N_TRAITS, GENOME_LEN } from './genome';
+import { N_TRAITS, GENOME_LEN, genomeLength } from './genome';
+import { MORPH_OFFSET, N_SLOTS, morphotypeKey } from './morphology';
 import { N_TYPES, TYPE_GRAZER, TYPE_GENERALIST } from './config';
 import type { Simulation } from './sim';
 
@@ -69,6 +70,32 @@ export interface Sample {
   /** grazers by corner count, generalists by lobe count: index = count, value = organisms */
   cornerCounts: number[];
   lobeCounts: number[];
+  /** model 4 only: state of the developed bodies at `tick` (absent in models 1-3 and old history) */
+  morph?: MorphSample;
+}
+
+/** Population means of the developed bodies. Areas are relative to the body disc, both sides counted. */
+export interface MorphSample {
+  /** mean number of expressed slots per organism (a lateral pair counts once) */
+  slots: number;
+  /** fraction of organisms expressing each slot (0..3 lateral, 4 tail) */
+  slotFreq: number[];
+  /** mean propulsive fraction (kind) of each slot among organisms expressing it; NaN if nobody does */
+  slotKind: number[];
+  /** mean propulsive / absorptive appendage area */
+  propArea: number;
+  absArea: number;
+  elong: number;
+  sensorSpread: number;
+  /** mean derived full-thrust speed, forward drag and turn rate (from the genes, even in the neutral control) */
+  vmax: number;
+  drag: number;
+  agility: number;
+  /** number of distinct morphotype keys alive, and the most common ones with their counts */
+  distinct: number;
+  top: [string, number][];
+  /** variance of raw gene values averaged over morphology loci */
+  geneVar: number;
 }
 
 export interface Counters {
@@ -111,8 +138,13 @@ export function sampleNow(sim: Simulation): Sample {
   const ts = new Array(N_TRAITS).fill(0);
   let e = 0, sp = 0, gen = 0, maxGen = 0;
   const founders = new Set<number>();
-  const gSum = new Float64Array(GENOME_LEN);
-  const gSq = new Float64Array(GENOME_LEN);
+  const G = genomeLength(sim.cfg.model);
+  const gSum = new Float64Array(G);
+  const gSq = new Float64Array(G);
+  const m4 = sim.cfg.model >= 4;
+  const slotN = new Array(N_SLOTS).fill(0), slotK = new Array(N_SLOTS).fill(0);
+  let mSlots = 0, mProp = 0, mAbs = 0, mElong = 0, mSpread = 0, mV = 0, mDrag = 0, mAg = 0;
+  const keys = new Map<string, number>();
   const typePop = zeros(), typeE = zeros(), typeSp = zeros();
   const typeTrait: number[][] = [0, 1, 2].map(() => new Array(N_TRAITS).fill(0));
   const cornerCounts = new Array(sim.cfg.morph.corners.max + 1).fill(0);
@@ -137,25 +169,35 @@ export function sampleNow(sim: Simulation): Sample {
     if (o.type === TYPE_GRAZER) cornerCounts[o.corners]++;
     else if (o.type === TYPE_GENERALIST) lobeCounts[o.lobes]++;
     const g = o.genome;
-    for (let i = 0; i < GENOME_LEN; i++) {
+    for (let i = 0; i < G; i++) {
       gSum[i] += g[i];
       gSq[i] += g[i] * g[i];
     }
+    if (m4) {
+      const m = o.ph.morph!, f = sim.geneFunction(o);
+      mSlots += m.appendages.length; mElong += m.elong; mSpread += m.sensorSpread;
+      for (const a of m.appendages) { slotN[a.slot]++; slotK[a.slot] += a.kind; }
+      mProp += f.tissue - f.absorb; mAbs += f.absorb; mV += f.vmax; mDrag += f.drag; mAg += f.agility;
+      const key = morphotypeKey(m);
+      keys.set(key, (keys.get(key) ?? 0) + 1);
+    }
   }
-  let tVar = 0, bVar = 0;
+  let tVar = 0, bVar = 0, mVar = 0;
   if (n > 0) {
     for (let i = 0; i < N_TRAITS; i++) {
       tm[i] /= n;
       ts[i] = Math.sqrt(Math.max(0, ts[i] / n - tm[i] * tm[i]));
     }
-    for (let i = 0; i < GENOME_LEN; i++) {
+    for (let i = 0; i < G; i++) {
       const m = gSum[i] / n;
       const v = Math.max(0, gSq[i] / n - m * m);
       if (i < N_TRAITS) tVar += v;
-      else bVar += v;
+      else if (i < MORPH_OFFSET) bVar += v;
+      else mVar += v;
     }
     tVar /= N_TRAITS;
     bVar /= GENOME_LEN - N_TRAITS;
+    if (m4) mVar /= G - MORPH_OFFSET;
   }
   for (let t = 0; t < N_TYPES; t++) {
     const k = typePop[t];
@@ -208,6 +250,19 @@ export function sampleNow(sim: Simulation): Sample {
     typeMoveCost: c.typeMoveCost.slice(),
     cornerCounts,
     lobeCounts,
+    ...(m4 ? {
+      morph: {
+        slots: n ? mSlots / n : NaN,
+        slotFreq: slotN.map((k) => (n ? k / n : NaN)),
+        slotKind: slotK.map((k, i) => (slotN[i] ? k / slotN[i] : NaN)),
+        propArea: n ? mProp / n : NaN, absArea: n ? mAbs / n : NaN,
+        elong: n ? mElong / n : NaN, sensorSpread: n ? mSpread / n : NaN,
+        vmax: n ? mV / n : NaN, drag: n ? mDrag / n : NaN, agility: n ? mAg / n : NaN,
+        distinct: keys.size,
+        top: [...keys.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 8),
+        geneVar: mVar,
+      },
+    } : {}),
   };
 }
 

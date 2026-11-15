@@ -3,7 +3,7 @@
  * Reads simulation state; changes it only through setEnvironment / introduce / restore.
  */
 import {
-  Simulation, makeConfig, Clock, randomGenome, Rng, traitHistogram, DEFAULT_CONFIG, TRAITS,
+  Simulation, makeConfig, morphConfig, genomeLength, morphotypeKey, Clock, randomGenome, Rng, traitHistogram, DEFAULT_CONFIG, TRAITS,
   T_SIZE, T_SPEED, T_SENSE, T_REPRO, T_INVEST, sampleNow, type Organism,
 } from '../sim';
 import { Camera, MIN_ZOOM, MAX_ZOOM, ZOOM_STEP } from './camera';
@@ -31,7 +31,10 @@ const clock = new Clock(30, 4000);
 
 const params = new URLSearchParams(location.search);
 const randomSeed = () => (Math.random() * 1e6) | 0;
-let sim = new Simulation(makeConfig({ seed: parseSeed(params.get('seed'), randomSeed) }));
+/** `?model=4` opens worlds with functional bodies (model 4); the default stays model 3. */
+const worldConfig = (seed: number) => (params.get('model') === '4' ? morphConfig({ seed }) : makeConfig({ seed }));
+const freshGenome = (rng: Rng) => randomGenome(rng, 0.5, 1, genomeLength(sim.cfg.model), sim.cfg.morphology?.founderSd ?? 0);
+let sim = new Simulation(worldConfig(parseSeed(params.get('seed'), randomSeed)));
 let laboratory: Laboratory;
 let researching = false;
 let dialogOpen = false;
@@ -146,10 +149,37 @@ function updateNotes() {
   }
   const distribution = (a: number[]) => a.map((n,i) => n ? `${i}: ${n}` : '').filter(Boolean).join(' · ') || t('無現存個體','no living organisms');
   $('morph-stats').textContent = t(`節能型角數（角數：個體數）\n${distribution(current.cornerCounts)}\n多瓣型瓣數（瓣數：個體數）\n${distribution(current.lobeCounts)}\n累積出生 ${Number.isFinite(sim.totalBirths)?sim.totalBirths:'舊紀錄未保留'}`,`Grazer corners (count: individuals)\n${distribution(current.cornerCounts)}\nGeneralist lobes (count: individuals)\n${distribution(current.lobeCounts)}\nBirth events ${Number.isFinite(sim.totalBirths)?sim.totalBirths:'not recorded in legacy world'}`);
+  if (current.morph) {
+    const m = current.morph, pct = (v: number) => `${Math.round(v * 100)}%`;
+    $('morph-stats').textContent = t(`身體構造（功能性形態）\n平均附肢槽 ${m.slots.toFixed(2)} · 側向四槽／尾部出現率 ${m.slotFreq.map(pct).join('、')}\n推進／吸收面積 ${m.propArea.toFixed(3)}／${m.absArea.toFixed(3)} · 長寬比 ${m.elong.toFixed(2)} · 感測張角 ${m.sensorSpread.toFixed(2)}\n由身體算出的平均最高游速 ${m.vmax.toFixed(2)} · 轉向率 ${m.agility.toFixed(3)}\n現存構造型 ${m.distinct} 種；最多：${m.top.slice(0, 4).map(([k, n]) => `${k} ${n}`).join(' · ')}\n（P 推進、A 吸收、- 無；直線後為尾部）\n累積出生 ${sim.totalBirths}`,`Body structure (functional morphology)\nmean expressed slots ${m.slots.toFixed(2)} · lateral 1-4 / tail frequency ${m.slotFreq.map(pct).join(', ')}\npropulsive / absorptive area ${m.propArea.toFixed(3)} / ${m.absArea.toFixed(3)} · aspect ${m.elong.toFixed(2)} · sensor half-angle ${m.sensorSpread.toFixed(2)}\nmean body-derived top speed ${m.vmax.toFixed(2)} · turn rate ${m.agility.toFixed(3)}\n${m.distinct} structural classes alive; most common: ${m.top.slice(0, 4).map(([k, n]) => `${k} ${n}`).join(' · ')}\n(P propulsive, A absorptive, - absent; tail after the bar)\nBirth events ${sim.totalBirths}`);
+  }
+  if (current.morph && !current.population) $('morph-stats').textContent = t('目前沒有活體；下圖保留既有形態樣本，缺失讀數留白。', 'No living organisms; recorded morphology samples remain below, with gaps for missing values.');
+  if (sim.cfg.morphology?.functional === false) $('morph-stats').textContent += t('\n中性對照：圖表功能量是遺傳形態的推算值；實際運動、成本與感測使用固定參考身體。', '\nNeutral control: chart functions describe genetic bodies; actual movement, costs and sensors use a fixed reference body.');
   const countMean = (a?: number[]) => { const n = a?.reduce((sum,v) => sum+v,0) ?? 0; return n ? a!.reduce((sum,v,i) => sum+v*i,0)/n : NaN; };
   const countMax = Math.max(sim.cfg.morph.corners.max, sim.cfg.morph.lobes.max);
-  line($<HTMLCanvasElement>('c-morph'), [{ v: h.map(s => countMean(s.cornerCounts)), min: 3, max: countMax, color: TYPE_COLOURS[1] },{ v: h.map(s => countMean(s.lobeCounts)), min: 3, max: countMax, color: TYPE_COLOURS[2] }], [], ticks);
+  if (sim.cfg.model < 4) line($<HTMLCanvasElement>('c-morph'), [{ v: h.map(s => countMean(s.cornerCounts)), min: 3, max: countMax, color: TYPE_COLOURS[1] },{ v: h.map(s => countMean(s.lobeCounts)), min: 3, max: countMax, color: TYPE_COLOURS[2] }], [], ticks);
   $('morph-scale').textContent = t(`族群平均值，尺度 3–${countMax}；第 ${t0}–${last.tick} 步。藍綠：角數，粉：瓣數。空白表示該群缺席或未記錄，完整頻數見匯出樣本。`,`Recorded population means, scale 3–${countMax}; ticks ${t0}–${last.tick}. Teal: corners; pink: lobes. Gaps mean absent/unrecorded populations. Individual count frequencies are in exported samples.`);
+  $('morph-reading').textContent = sim.cfg.model === 4 ? t('模型4：保留豆形、五角形、四瓣的類別外觀，主體比例也維持舊設計，節能型與多瓣型接近1:1（顯示放大1.5倍）；附肢長寬、方向來自遺傳形態，基點接合外觀膜面，選取時的虛線另顯示實際功能幾何。類別輪廓與內部紋理是視覺風格，力學主體仍是橢圓；P偏推進、A偏吸收，色系仍由中性標記決定。游動型保留外伸觸角，節能型以核周伸向膜內的細絲、多瓣型以瓣內遺傳粒子呈現。每角一條細絲，僅伸展長度對應感測距離；粒子分布對應感測張角／距離，粒子數仍是中性遺傳外觀；選取後的點線才是實際感測距離。最高速由身體推導，舊最高速基因不再作為功能讀數。', 'Model 4: original bean, pentagon and four-lobed silhouettes keep their original proportions (grazer and generalist near 1:1), at ×1.5 display scale. Class contours and internal textures are presentation; the mechanical body is an ellipse. Appendage dimensions and axes come from inherited morphology; their bases fit the art membrane. Selected dashed outlines show exact functional geometry. P is mainly propulsive, A mainly absorptive; colour markers remain neutral. Only foragers have external antennae. Grazers use internal nucleus-to-membrane filaments; generalists use inherited particles inside their lobes. One filament per polygon corner; only filament length encodes sensing range. Particle layout encodes sensing angle/range; particle count remains neutral decoration. Selected dotted rays show actual sensing reach. Top speed is body-derived; the legacy speed gene is not functional.') : '';
+  $('legacy-reading').hidden = sim.cfg.model === 4;
+  const morphChart = $<HTMLCanvasElement>('c-morph');
+  if (sim.cfg.model === 4) {
+    const colours = ['#507caa', '#6baf92', '#cc9461', '#9b80b5', '#d57689'];
+    line(morphChart, colours.map((color,i) => ({ v: h.map(s => s.morph?.slotFreq[i] ?? NaN), min: 0, max: 1, color })), [], ticks);
+    morphChart.setAttribute('aria-label', t('五個附肢槽位的出現率歷史', 'History of expression frequencies for five appendage slots'));
+    $('morph-scale').textContent = t(`槽位出現率 0–100%；第 ${t0}–${last.tick} 步。側槽1藍、2綠、3橙、4紫；尾槽粉。缺失樣本留白。`, `Slot frequencies 0–100%; ticks ${t0}–${last.tick}. Lateral 1 blue, 2 green, 3 orange, 4 purple; tail pink. Missing samples remain blank.`);
+  } else morphChart.setAttribute('aria-label', t('平均角數與瓣數紀錄', 'Recorded mean corner and lobe counts'));
+  $('morph-functions').hidden = sim.cfg.model !== 4;
+  if (sim.cfg.model === 4) {
+    $<HTMLCanvasElement>('c-morph-functions').setAttribute('aria-label', t('推進面積、吸收面積與衍生最高速紀錄', 'Propulsive area, absorptive area and derived top speed'));
+    const areaMax = Math.max(.1, ...h.flatMap(s => s.morph ? [s.morph.propArea,s.morph.absArea] : []).filter(Number.isFinite));
+    const speedMax = Math.max(.1, ...h.map(s => s.morph?.vmax ?? 0).filter(Number.isFinite));
+    line($<HTMLCanvasElement>('c-morph-functions'), [
+      { v: h.map(s => s.morph?.propArea ?? NaN), min: 0, max: areaMax, color: '#507caa' },
+      { v: h.map(s => s.morph?.absArea ?? NaN), min: 0, max: areaMax, color: '#6baf92' },
+      { v: h.map(s => s.morph?.vmax ?? NaN), min: 0, max: speedMax, color: '#d57689' },
+    ], [], ticks);
+    $('morph-function-scale').textContent = t(`藍：推進面積，綠：吸收面積（相對主體面積，0–${areaMax.toFixed(2)}）；粉：最高速（距離／步，0–${speedMax.toFixed(2)}）。使用兩種尺度。`, `Blue: propulsive area, green: absorptive area (relative to body area, 0–${areaMax.toFixed(2)}); pink: top speed (units/tick, 0–${speedMax.toFixed(2)}). Two different scales.`);
+  }
   line($('c-pop') as HTMLCanvasElement, [
     { v: h.map((s) => s.resourceFrac), min: 0, max: 1, color: '#6fbfd6', fill: 'rgba(111,191,214,.16)' },
     { v: h.map((s) => s.resourceFracB ?? NaN), min: 0, max: 1, color: '#6baf92' },
@@ -157,6 +187,8 @@ function updateNotes() {
   ], marks, ticks);
   $('pop-scale').textContent = t(`第 ${t0.toLocaleString()}–${last.tick.toLocaleString()} 步 · 人口 0–${Math.ceil(Math.max(100,...pops)*1.1)} · 食物 0–100%（A藍／B綠）。目前 A ${(current.resourceFrac*100).toFixed(1)}%、B ${(current.resourceFracB*100).toFixed(1)}%。最近樣本：第 ${last.tick.toLocaleString()} 步。`,`Ticks ${t0.toLocaleString()}–${last.tick.toLocaleString()} · population 0–${Math.ceil(Math.max(100, ...pops) * 1.1)} · resources 0–100% (A blue, B green). Now A ${(current.resourceFrac*100).toFixed(1)}%, B ${(current.resourceFracB*100).toFixed(1)}%. Latest recorded sample: tick ${last.tick.toLocaleString()}.`);
   for (const i of FUNCTIONAL) {
+    $(`tr-${i}`).parentElement!.hidden = sim.cfg.model === 4 && i === T_SPEED;
+    if (sim.cfg.model === 4 && i === T_SPEED) continue;
     const trait = TRAITS[i];
     const v = h.map((s) => s.population ? s.traitMean[i] : NaN);
     const observed = v.filter(Number.isFinite);
@@ -234,12 +266,18 @@ function updateSpecimen() {
     [`${Math.round(e * 100)}%<div class="bar"><i style="width:${Math.min(100, e * 100)}%"></i></div>`, 'energy reserve'],
   ].map(([b, l]) => `<div><b>${b}</b><span>${translateLabel(l)}</span></div>`).join('');
   for (const i of FUNCTIONAL) {
+    $(`st-${i}`).parentElement!.hidden = sim.cfg.model === 4 && i === T_SPEED;
+    if (sim.cfg.model === 4 && i === T_SPEED) continue;
     strip($(`st-${i}`) as HTMLCanvasElement, i, s.ph.traits[i]);
     $(`sv-${i}`).textContent = fmt(i, s.ph.traits[i]);
   }
   const { warm, cool } = coloursOf(s.ph.traits, s.type);
   $('spec-ecology').textContent = t(`${typeName(s.type)} · 角數 ${s.corners||'—'} · 瓣數 ${s.lobes||'—'} · 游速上限 ${s.ph.vmax.toFixed(2)} 距離／步 · 食物偏好 A／B ${s.ph.affA}／${s.ph.affB} · 每步取食上限 ${s.ph.intakeMax.toFixed(3)} 能量 · 每步維持 ${s.ph.fixedCost.toFixed(3)} 能量 · 新生建造代價 ${s.ph.buildCost.toFixed(3)} 能量。角瓣差異在新生子代出現。`,`${sim.cfg.types[s.type].name} · corners ${s.corners || 'n/a'} · lobes ${s.lobes || 'n/a'} · actual speed ceiling ${s.ph.vmax.toFixed(2)} units/tick · affinity A/B ${s.ph.affA}/${s.ph.affB} · intake ceiling ${s.ph.intakeMax.toFixed(3)} energy/tick · maintenance ${s.ph.fixedCost.toFixed(3)} energy/tick · body cost ${s.ph.buildCost.toFixed(3)} energy. Count traits change only in offspring.`);
-  if (s.type === 2) $('spec-ecology').textContent += t(` 各瓣遺傳粒子：${particleCounts(s).join('／')}。`,` Inherited particles by lobe: ${particleCounts(s).join(' / ')}.`);
+  if (s.ph.morph && s.ph.fn) {
+    const m = s.ph.morph, f = s.ph.fn;
+    $('spec-ecology').textContent = t(`${typeName(s.type)} · 構造型 ${morphotypeKey(m)}（P 推進、A 吸收、- 無；直線後為尾部）· 附肢 ${m.appendages.map(a => `${a.paired ? '側對' : '尾'}${a.slot + 1} 長${a.len.toFixed(2)} ${a.kind >= .5 ? '推進' : '吸收'}`).join('、') || '無，只靠體表纖毛'} · 身體長寬比 ${m.elong.toFixed(2)} · 由身體算出的最高游速 ${f.vmax.toFixed(2)} 距離／步、轉向率 ${f.agility.toFixed(3)} 弧度／步 · 前向阻力 ${f.drag.toFixed(2)} · 感測張角 ${m.sensorSpread.toFixed(2)} · 食物偏好 A／B ${s.ph.affA}／${s.ph.affB} · 每步取食上限 ${s.ph.intakeMax.toFixed(3)} · 每步維持 ${s.ph.fixedCost.toFixed(3)} · 新生建造代價 ${s.ph.buildCost.toFixed(3)} 能量。${sim.cfg.morphology?.functional === false ? '中性對照：外形保留遺傳差異，力學與感測使用固定參考身體。' : ''}`,`${sim.cfg.types[s.type].name} · structure ${morphotypeKey(m)} (P propulsive, A absorptive, - absent; tail after the bar) · appendages ${m.appendages.map(a => `${a.paired ? 'pair' : 'tail'} ${a.slot + 1} length ${a.len.toFixed(2)} ${a.kind >= .5 ? 'propulsive' : 'absorptive'}`).join(', ') || 'none, surface cilia only'} · aspect ${m.elong.toFixed(2)} · body-derived top speed ${f.vmax.toFixed(2)} units/tick, turn rate ${f.agility.toFixed(3)} rad/tick · forward drag ${f.drag.toFixed(2)} · sensor half-angle ${m.sensorSpread.toFixed(2)} · affinity A/B ${s.ph.affA}/${s.ph.affB} · intake ceiling ${s.ph.intakeMax.toFixed(3)} · maintenance ${s.ph.fixedCost.toFixed(3)} · body cost ${s.ph.buildCost.toFixed(3)} energy. ${sim.cfg.morphology?.functional === false ? 'Neutral control: inherited shapes vary; mechanics and sensing use a fixed reference body.' : ''}`);
+  }
+  if (s.type === 2 && !s.ph.morph) $('spec-ecology').textContent += t(` 各瓣遺傳粒子：${particleCounts(s).join('／')}。`,` Inherited particles by lobe: ${particleCounts(s).join(' / ')}.`);
   $('st-hue').innerHTML = `<i class="swatch" style="background:${pigmentCss(cool)}"></i><i class="swatch" style="background:${pigmentCss(warm)}"></i>`;
   ($('spec-follow') as HTMLButtonElement).classList.toggle('on', following);
   $('spec-follow').setAttribute('aria-pressed',String(following&&!dead));
@@ -299,17 +337,19 @@ function load(next: Simulation) {
   cam.clamp();
   syncClimate();
   updateNotes();
-  history.replaceState(null, '', `?seed=${sim.cfg.seed}`);
+  params.set('seed', String(sim.cfg.seed));
+  if (sim.cfg.model === 4) params.set('model', '4'); else params.delete('model');
+  history.replaceState(null, '', `?${params}`);
   observer?.worldChanged(sim);
   archive?.worldChanged(sim);
 }
 const confirmReplace = () => confirmAction({ title:t('取代目前的觀察箱？','Replace the current chamber?'),message:t('目前尚未儲存的進度與介入將被取代。若想保留這個世界，請先取消並儲存快照。','Unsaved progress and interventions will be replaced. Cancel and export a snapshot first to keep this world.'),accept:t('取代世界','Replace world'),cancel:t('保留目前世界','Keep current world') });
-async function newWorld() { if (await confirmReplace()) load(new Simulation(makeConfig({ seed: randomSeed() }))); }
+async function newWorld() { if (await confirmReplace()) load(new Simulation(worldConfig(randomSeed()))); }
 $('b-new').onclick = newWorld;
 $('b-ext-new').onclick = newWorld;
 $('b-ext-release').onclick = () => {
   const rng = new Rng(randomSeed());
-  for (let i = 0; i < 40; i++) sim.introduce(randomGenome(rng, 0.5, 1), rng.next() * sim.cfg.width, rng.next() * sim.cfg.height, sim.cfg.founders.energyFrac, { type: sim.cfg.model === 1 ? 0 : i % 3 });
+  for (let i = 0; i < 40; i++) sim.introduce(freshGenome(rng), rng.next() * sim.cfg.width, rng.next() * sim.cfg.height, sim.cfg.founders.energyFrac, { type: sim.cfg.model === 1 ? 0 : i % 3 });
 };
 $('b-save').onclick = () => {
   if(archive){archive.export();return;}
@@ -431,7 +471,7 @@ lifeCv.addEventListener('pointerup', (e) => {
   if (wx < 0 || wy < 0 || wx > sim.cfg.width || wy > sim.cfg.height) { if (!placing) select(-1); return; }
   if (placing) {
     const src = placing === 'clone' ? (sim.orgs.find((o) => o.id === selected) ?? lastSeen) : null;
-    const o = sim.introduce(src ? src.genome : randomGenome(new Rng(randomSeed()), 0.5, 1), wx, wy, sim.cfg.founders.energyFrac, src ? { type: src.type, corners: src.corners, lobes: src.lobes } : { type: sim.cfg.model === 1 ? 0 : Number($<HTMLSelectElement>('i-type').value) });
+    const o = sim.introduce(src ? src.genome : freshGenome(new Rng(randomSeed())), wx, wy, sim.cfg.founders.energyFrac, src ? { type: src.type, corners: src.corners, lobes: src.lobes } : { type: sim.cfg.model === 1 ? 0 : Number($<HTMLSelectElement>('i-type').value) });
     setPlacing(null);
     select(o.id);
     return;
@@ -472,7 +512,7 @@ function wake() {
   document.body.classList.remove('idle');
   clearTimeout(idleTimer);
   idleTimer = window.setTimeout(() => {
-    if (!notes.classList.contains('open') && !observer?.isOpen && !placing && $('vault-panel').hidden && $('sound-panel').hidden && $('onboarding').hidden && !document.activeElement?.closest('button, a, input, #notes')) document.body.classList.add('idle');
+    if (!notes.classList.contains('open') && !climate.classList.contains('open') && $('specimen').hidden && !observer?.isOpen && !placing && $('vault-panel').hidden && $('sound-panel').hidden && $('onboarding').hidden && !document.activeElement?.closest('button, a, input, #notes')) document.body.classList.add('idle');
   }, 7000);
 }
 ['pointermove', 'pointerdown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, wake, { passive: true }));

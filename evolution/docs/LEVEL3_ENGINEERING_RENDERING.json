@@ -1,0 +1,27 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "rows": [
+    {
+      "count": 240,
+      "coldMs": 13.399999618530273,
+      "medianMs": 0.6999998092651367,
+      "p95Ms": 1,
+      "unchanged": true
+    },
+    {
+      "count": 700,
+      "coldMs": 29.09999990463257,
+      "medianMs": 2.9000000953674316,
+      "p95Ms": 3,
+      "unchanged": true
+    },
+    {
+      "count": 1500,
+      "coldMs": 77.59999990463257,
+      "medianMs": 9.700000286102295,
+      "p95Ms": 10.100000381469727,
+      "unchanged": true
+    }
+  ],
+  "conditions": "Final original-proportion class silhouettes; seed 123, 960x640 CSS canvas, DPR1, zoom1, 120 warm frames, no simulation steps. JS callback time, not GPU completion or FPS."
+}

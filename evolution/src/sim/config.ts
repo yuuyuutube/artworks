@@ -8,6 +8,13 @@
  * Presentation changes (palette, rendering) never change this number.
  */
 export const MODEL_VERSION = 3;
+/**
+ *   4  functional morphology: speed, turning, intake surface and tissue costs are computed from a
+ *      heritable body (morphology.ts). Opt-in via morphConfig(); new worlds still default to 3.
+ */
+export const MORPH_MODEL = 4;
+
+import { type MorphologyConfig, DEFAULT_MORPHOLOGY } from './morphology';
 
 /** Environment parameters of one resource that may be changed while the simulation runs. */
 export interface EnvConfig {
@@ -62,7 +69,9 @@ export interface MorphConfig {
 
 export interface SimConfig {
   /** scientific model version this config is meant for (1 = legacy single-resource semantics) */
-  model: 1 | 2 | 3;
+  model: 1 | 2 | 3 | 4;
+  /** model 4 only: coefficients of the functional body model */
+  morphology?: MorphologyConfig;
   seed: number;
   width: number;
   height: number;
@@ -192,7 +201,7 @@ export const DEFAULT_CONFIG: SimConfig = {
   lineageMaxNodes: 12000,
 };
 
-type Deep<T> = { [K in keyof T]?: T[K] extends object ? (T[K] extends any[] ? T[K] : Deep<T[K]>) : T[K] };
+type Deep<T> = { [K in keyof T]?: NonNullable<T[K]> extends object ? (NonNullable<T[K]> extends any[] ? T[K] : Deep<NonNullable<T[K]>>) : T[K] };
 export type ConfigPatch = Deep<SimConfig>;
 
 function merge(base: any, patch: any): any {
@@ -207,6 +216,16 @@ function merge(base: any, patch: any): any {
 /** DEFAULT_CONFIG (current model) with a deep patch applied. Arrays are replaced, objects merged. */
 export function makeConfig(patch: ConfigPatch = {}): SimConfig {
   return merge(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), patch) as SimConfig;
+}
+
+/**
+ * Model 4 configuration: DEFAULT_CONFIG ecology with the functional body model switched on.
+ * (`morphology` is deliberately absent from DEFAULT_CONFIG so model 2 / 3 state hashes are unchanged.)
+ */
+export function morphConfig(patch: ConfigPatch = {}): SimConfig {
+  const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  delete base.minTurnRadius;
+  return merge(merge(base, { model: 4, morphology: { ...DEFAULT_MORPHOLOGY } }), patch) as SimConfig;
 }
 
 /** The parts of a config that make it behave exactly like the STAGE 1 single-resource model. */
@@ -226,7 +245,7 @@ const LEGACY: ConfigPatch = {
 /**
  * Model 1 (STAGE 1) configuration: one resource, one type, corpse reserve returned to the cell.
  * The model-2 engine reproduces the STAGE 1 trajectories bit for bit under this config
- * (tests/legacy.test.ts compares against hashes recorded from the STAGE 1 engine).
+ * (tests/stage3.test.ts compares against hashes recorded from the STAGE 1 engine).
  */
 export function legacyConfig(patch: ConfigPatch = {}): SimConfig {
   return merge(merge(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), LEGACY), patch) as SimConfig;

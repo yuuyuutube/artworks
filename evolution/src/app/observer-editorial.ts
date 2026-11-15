@@ -40,6 +40,17 @@ const REFLECTIONS = [
 export class ObserverEditorial {
   private positions = {knowledge:0,guide:0,reflection:0};
   next(kind: EditorialKind, state: ObservedState): string {
+    if (state.morphology && kind !== 'reflection') {
+      const lines = kind === 'guide' ? [
+        '想看看孩子和親代差在哪裡，可以打開「家族與基因」。保留下來的紀錄會列出附肢與身體讀數的差異；祖先缺頁時，我們就把缺頁留白。',
+        '選取一個生命時，虛線橢圓標出模型使用的主體，點線顯示實際感測距離。豆形、多角與花瓣輪廓保留了三類住客的熟悉模樣；附肢的位置與大小則來自遺傳形態。',
+      ] : [
+        '這一箱的游速由身體推導：附肢的面積、方向與位置會影響推進、阻力和轉向。看見一片新附肢，還不能直接說牠比較會生存，得連同成本與後代紀錄一起看。',
+        'P 表示偏推進，A 表示偏吸收，橫線表示該槽沒有附肢，直線後則是尾槽。同樣的構造型還可能有不同的長寬與方向；研究讀數保留了這些連續差異。',
+        '這裡保留了原來的豆形、多角與花瓣外觀，以及各類的內部紋理。那些是辨識住客的視覺風格；力學計算的是主體橢圓和新附肢，不把裝飾當成額外器官。',
+      ];
+      return lines[this.positions[kind]++ % lines.length];
+    }
     if(kind==='knowledge') {
       for(let i=0;i<KNOWLEDGE.length;i++) {
         const item=KNOWLEDGE[this.positions.knowledge++ % KNOWLEDGE.length];

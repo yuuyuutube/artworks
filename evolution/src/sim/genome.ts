@@ -13,6 +13,10 @@
 import type { Rng } from './rng';
 import { BRAIN_WEIGHTS } from './brain';
 import { type SimConfig, TYPE_GRAZER, TYPE_GENERALIST } from './config';
+import {
+  type Morphology, type BodyFunction, type MorphologyConfig, develop, bodyFunction,
+  REFERENCE_MORPHOLOGY, MORPH_OFFSET, MORPH_GENOME_LEN, SLOT_OFFSET, SLOT_GENES, N_SLOTS,
+} from './morphology';
 
 export interface TraitSpec {
   name: string;
@@ -43,7 +47,9 @@ export const T_MARKER_A = 5;
 export const T_MARKER_B = 6;
 
 export const N_TRAITS = TRAITS.length;
+/** Genome length of models 1-3. Model 4 appends morphology loci: use genomeLength(model). */
 export const GENOME_LEN = N_TRAITS + BRAIN_WEIGHTS;
+export const genomeLength = (model: number) => (model >= 4 ? MORPH_GENOME_LEN : GENOME_LEN);
 
 export function expressTrait(i: number, raw: number): number {
   const t = TRAITS[i];
@@ -77,6 +83,14 @@ export interface Phenotype {
   fixedCost: number; // per-tick cost independent of behaviour
   moveCoef: number; // locomotion cost = moveCoef * speed^2
   buildCost: number; // energy dissipated to build this body at birth
+  // --- model 4 only: the developed body and its mechanics (see morphology.ts) ---
+  morph?: Morphology;
+  fn?: BodyFunction;
+  /** distance from the centre to the anterior tip (sensor origin), world units */
+  front?: number;
+  /** cos / sin of the heritable sensor half-angle */
+  spreadCos?: number;
+  spreadSin?: number;
 }
 
 /** Multipliers contributed by a morphology count; all 1 when the trait does not apply. */
@@ -93,6 +107,32 @@ export function expressPhenotype(genome: Float64Array, cfg: SimConfig, type = 0,
   const mass = traits[T_SIZE] * traits[T_SIZE];
   const e = cfg.energy;
   const t = cfg.types[type];
+  if (cfg.model >= 4) {
+    // Model 4: speed, turning, intake surface and tissue costs come from the developed body.
+    // The maxSpeed trait gene, type.speed / type.move and corner / lobe counts are not read.
+    const mc = cfg.morphology!;
+    const morph = develop(genome);
+    const fn = bodyFunction(mc.functional ? morph : REFERENCE_MORPHOLOGY, mc, cfg.maxTurn);
+    const total = mass * (1 + mc.tissue * fn.tissue); // body + appendage tissue
+    const affSum = t.affinity[0] + t.affinity[1];
+    const radius = cfg.bodyRadius * traits[T_SIZE];
+    const spread = mc.functional ? morph.sensorSpread : REFERENCE_MORPHOLOGY.sensorSpread;
+    return {
+      traits, type, corners: 0, lobes: 0, mass, radius,
+      capacity: e.capacityPerMass * mass,
+      intakeMax: e.intakeRate * Math.pow(mass, 2 / 3) * t.intake * (1 + mc.absorb * fn.absorb),
+      affA: t.affinity[0], affB: t.affinity[1],
+      senseA: affSum > 0 ? t.affinity[0] / affSum : 0,
+      senseB: affSum > 0 ? t.affinity[1] / affSum : 0,
+      vmax: fn.vmax,
+      fixedCost: e.basal * Math.pow(total, 0.75) * t.basal + e.sensing * traits[T_SENSE] + e.brain,
+      moveCoef: mc.actuation * mass,
+      buildCost: e.birthCostPerMass * total,
+      morph, fn,
+      front: radius * Math.sqrt(mc.functional ? morph.elong : REFERENCE_MORPHOLOGY.elong),
+      spreadCos: Math.cos(spread), spreadSin: Math.sin(spread),
+    };
+  }
   const f = morphFactors(cfg, type, corners, lobes);
   const vmax = traits[T_SPEED] * (t.speed * f.speed);
   const affSum = t.affinity[0] + t.affinity[1];
@@ -133,9 +173,9 @@ export function mutateCount(count: number, m: { min: number; max: number; mutati
   return next < m.min || next > m.max ? count : next;
 }
 
-export function randomGenome(rng: Rng, traitSd: number, weightSd: number): Float64Array {
-  const g = new Float64Array(GENOME_LEN);
-  for (let i = 0; i < GENOME_LEN; i++) g[i] = rng.gauss() * (i < N_TRAITS ? traitSd : weightSd);
+export function randomGenome(rng: Rng, traitSd: number, weightSd: number, length = GENOME_LEN, morphSd = 0): Float64Array {
+  const g = new Float64Array(length);
+  for (let i = 0; i < length; i++) g[i] = rng.gauss() * (i < N_TRAITS ? traitSd : i < MORPH_OFFSET ? weightSd : morphSd);
   return g;
 }
 
@@ -149,15 +189,25 @@ export function mutate(
   parent: Float64Array,
   rng: Rng,
   m: SimConfig['mutation'],
+  morph?: MorphologyConfig,
 ): { genome: Float64Array; count: number } {
   const g = new Float64Array(parent);
   let count = 0;
   if (m.rate > 0) {
     for (let i = 0; i < g.length; i++) {
       if (rng.next() < m.rate) {
-        g[i] += rng.gauss() * (i < N_TRAITS ? m.traitSd : m.weightSd);
+        g[i] += rng.gauss() * (i < N_TRAITS ? m.traitSd : i < MORPH_OFFSET ? m.weightSd : morph ? morph.mutationSd : 0);
         count++;
       }
+    }
+  }
+  // Model 4 structural mutation: one slot's five genes are copied onto another slot.
+  // Draws from the RNG only when the rate is positive.
+  if (morph && morph.duplicationRate > 0 && rng.next() < morph.duplicationRate) {
+    const src = Math.floor(rng.next() * N_SLOTS), dst = Math.floor(rng.next() * N_SLOTS);
+    if (src !== dst) {
+      for (let k = 0; k < SLOT_GENES; k++) g[SLOT_OFFSET + dst * SLOT_GENES + k] = g[SLOT_OFFSET + src * SLOT_GENES + k];
+      count++;
     }
   }
   return { genome: g, count };

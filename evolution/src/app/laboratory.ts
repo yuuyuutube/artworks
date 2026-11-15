@@ -1,5 +1,6 @@
 import { Simulation, expressPhenotype, type Organism, type Snapshot } from '../sim';
 import { runExperiment, detectChanges, type ExperimentResult, type ExperimentManifest, type Discovery } from '../sim/research';
+import { morphologyComparison } from './morphology-view';
 import { portrait } from './creatures';
 import { confirmAction } from './dialog';
 import { t, typeName, getLanguage } from './i18n';
@@ -58,7 +59,7 @@ export class Laboratory {
       for (const name of variants) for (let replicate = 0; replicate < repeats && !abort.signal.aborted; replicate++) {
         const cfg = JSON.parse(JSON.stringify(config)); cfg.seed = seed + replicate;
         if (scenario === 'resources') { const total = cfg.env.cellCapacity + cfg.resourceB.cellCapacity; cfg.env.cellCapacity = total * (name === 'A-rich' ? .8 : name === 'B-rich' ? .2 : .5); cfg.resourceB.cellCapacity = total - cfg.env.cellCapacity; }
-        if (name === 'no mutation') { cfg.mutation.rate = 0; cfg.morph.corners.mutationRate = 0; cfg.morph.lobes.mutationRate = 0; }
+        if (name === 'no mutation') { cfg.mutation.rate = 0; cfg.morph.corners.mutationRate = 0; cfg.morph.lobes.mutationRate = 0; if (cfg.morphology) cfg.morphology.duplicationRate = 0; }
         if (scenario === 'spatial') { cfg.patchiness = name === 'uniform' ? 0 : .8; cfg.resourceB.patchiness = cfg.patchiness; }
         const manifest: ExperimentManifest = { version: 1, name, config: cfg, ticks, interventions: [] };
         const r = await runExperiment(manifest, { signal: abort.signal, progress: (step, total) => {this.status=()=>t(`${scenarioName(name)}，種子 ${cfg.seed} · ${step.toLocaleString()}／${total.toLocaleString()} 步`,`${name}, seed ${cfg.seed} · ${step.toLocaleString()} / ${total.toLocaleString()} ticks`);$('lab-status').textContent=this.status();} });
@@ -85,19 +86,38 @@ export class Laboratory {
     if (!selected || !$<HTMLDetailsElement>('ancestry').open) return;
     const chain = sim.lineage.chain(selected.id), key = `${getLanguage()}-${selected.id}-${chain.map(n => `${n.id}:${n.gap}:${n.children}`).join(',')}`;
     if (key === this.lineageKey) return; this.lineageKey = key;
+    $('morph-comparison').textContent = '';
     const ancestorCanvas = $<HTMLCanvasElement>('ancestor-portrait');
     ancestorCanvas.width = ancestorCanvas.width;
     $('lineage-list').replaceChildren(); $('ancestor-caption').textContent = t('點選保留紀錄的祖先預覽外形；過去的能量與行為不會被補寫。','Select a recorded ancestor for a morphology preview; historical energy and behaviour are not reconstructed.');
     const add = (id: number, label: string, action: () => void) => { const b = document.createElement('button'); b.className = 'link'; b.textContent = `${label} #${id}`; b.onclick = action; $('lineage-list').append(b, document.createElement('br')); };
-    for (const node of chain.slice(0, 24)) add(node.id, t(`${node.deathTick<0?'仍在活動':'祖先'} · 生於第 ${node.birthTick} 步${node.gap?` · 親代之前缺 ${node.gap} 代`:''}`,`${node.deathTick < 0 ? 'Living' : 'Ancestor'} · born ${node.birthTick}${node.gap ? ` · ${node.gap} omitted before parent` : ''}`), () => {
+    const previewNode = (node: typeof chain[number]) => {
+      $('morph-comparison').textContent = '';
       if (!node.genome || node.type < 0) { ancestorCanvas.width = ancestorCanvas.width; $('ancestor-caption').textContent = t(`#${node.id}：未留下基因／外形資料，無法預覽。`,`#${node.id}: genotype/morphology not recorded; no preview available.`); return; }
       const ph = expressPhenotype(node.genome, sim.cfg, node.type, node.corners, node.lobes);
       const preview = { ...selected, id: node.id, genome: node.genome, type: node.type, corners: node.corners, lobes: node.lobes, ph, speed: 0, energy: ph.capacity * .5 };
       portrait($<HTMLCanvasElement>('ancestor-portrait'), preview, sim.cfg.sensorAngle, 0);
       $('ancestor-caption').textContent = t(`#${node.id} · ${typeName(node.type)} · 角數 ${node.corners||'—'}、瓣數 ${node.lobes||'—'} · 依保留基因預覽；能量以50%呈現，不是當時的能量紀錄。`,`#${node.id} · ${sim.cfg.types[node.type].name} · corners ${node.corners || 'n/a'}, lobes ${node.lobes || 'n/a'} · recorded genotype preview; energy fixed at 50%, not an observed historical reserve.`);
-    });
-    for (const child of sim.lineage.childrenOf(selected.id).slice(0, 8)) if (sim.orgs.some(o => o.id === child.id)) add(child.id, t('仍在活動的子代','Living child'), () => this.select(child.id));
+      if (ph.morph && selected.ph.morph) {
+        $('ancestor-caption').textContent = t(`#${node.id} → 目前選取的 #${selected.id} · 依保留基因預覽；能量固定為50%。每張圖各自縮放，實際差異見下方讀數。`, `#${node.id} → selected #${selected.id} · recorded genes; energy fixed at 50%. Portraits fit independently; compare the measurements below.`);
+        $('morph-comparison').textContent = morphologyComparison(ph, selected.ph);
+      }
+    };
+    for (const node of chain.slice(0, 24)) add(node.id, t(`${node.id === selected.id ? '本體' : node.id === selected.parentId && !chain[0].gap ? '親代' : '祖先'} · 生於第 ${node.birthTick} 步${node.gap ? ` · 親代之前缺 ${node.gap} 代` : ''}`, `${node.id === selected.id ? 'Self' : node.id === selected.parentId && !chain[0].gap ? 'Parent' : 'Ancestor'} · born ${node.birthTick}${node.gap ? ` · ${node.gap} omitted before parent` : ''}`), () => previewNode(node));
+    const parent = chain[0]?.gap === 0 ? sim.lineage.nodes.get(selected.parentId) : undefined;
+    if (sim.cfg.model === 4 && parent) previewNode(parent);
+    for (const child of sim.lineage.childrenOf(selected.id).filter(n => n.gap === 0).slice(0, 8)) {
+      add(child.id, t('比較子代','Compare child'), () => {
+        previewNode(child);
+        if (child.genome && child.type >= 0) {
+          const ph = expressPhenotype(child.genome, sim.cfg, child.type, child.corners, child.lobes);
+          $('morph-comparison').textContent = morphologyComparison(selected.ph, ph);
+          $('ancestor-caption').textContent = t(`親代 #${selected.id} → 子代 #${child.id} · 圖片為子代，能量固定為50%；差異見讀數。`, `Parent #${selected.id} → child #${child.id} · child portrait, energy fixed at 50%; compare measurements.`);
+        }
+      });
+      if (sim.orgs.some(o => o.id === child.id)) add(child.id, t('選取仍在活動的子代','Select living child'), () => this.select(child.id));
+    }
     $('lineage-status').textContent = t(`保留家族鏈 ${chain.length} 代（顯示前24代），現存後代 ${sim.lineage.livingDescendants(selected.id)}。已清除 ${sim.lineage.prunedCount} 個絕嗣節點，疏整 ${sim.lineage.thinnedCount} 個祖先節點。缺失分支不會補寫。${sim.migratedFrom?'早期祖先未留下基因資料。':''}`,`Recorded chain ${chain.length} (first 24 shown). Living descendants ${sim.lineage.livingDescendants(selected.id)}. Extinct nodes pruned ${sim.lineage.prunedCount}; ancestors thinned ${sim.lineage.thinnedCount}. Missing branches cannot be reconstructed.${sim.migratedFrom ? ' Legacy ancestor genes were not recorded.' : ''}`);
-    $('spec-genome').textContent = `${t('連續基因（依序為特徵、行為權重）：','Continuous genes (traits first, then controller weights):')}\n${Array.from(selected.genome).map(v => v.toFixed(4)).join(', ')}`;
+    $('spec-genome').textContent = `${t('連續基因（依序為特徵、行為權重；模型4另附形態基因）：','Continuous genes (traits, controller weights; model 4 appends morphology):')}\n${Array.from(selected.genome).map(v => v.toFixed(4)).join(', ')}`;
   }
 }

@@ -1,11 +1,12 @@
 /** Session-only commentary. Biological claims are measured; fictional character asides are labeled. */
 import { ObserverEditorial } from './observer-editorial';
 import { LiveNarrator, type LiveTopic } from './observer-templates';
-export interface BirthFeature { id: number; parent: number; tick: number; type: number; feature: 'corners' | 'lobes' | 'size' | 'speed' | 'sense'; before: number; after: number }
+export interface BirthFeature { id: number; parent: number; tick: number; type: number; feature: 'corners' | 'lobes' | 'size' | 'speed' | 'sense' | 'morphology'; before: number; after: number; structureBefore?: string; structureAfter?: string }
 export interface ObservedState {
   seed: number; tick: number; population: number; types: number[];
   resources: [number | null, number | null]; births: number;
   corners: number | null; lobes: number | null;
+  morphology?: string;
   features?: BirthFeature[];
   forms?: [number[], number[]];
 }
@@ -72,7 +73,7 @@ export class ObservationJournal {
         if (discrete) this.seenForms[index].add(f.after);
         if (!fresh && seconds-this.lastFeatureAt<45) continue;
         const label = f.feature === 'corners' ? '角' : '瓣';
-        const change = discrete ? `親代的 ${f.before} ${label}，到了子代變成 ${f.after} ${label}` : `${f.feature === 'size' ? '體型' : f.feature === 'speed' ? '最高游速' : '感知範圍'}比親代${f.after > f.before ? '增加' : '減少'}了約 ${pct(Math.abs(f.after/f.before-1))}`;
+        const change = f.feature === 'morphology' ? `構造型由親代的 ${f.structureBefore} 變為子代的 ${f.structureAfter}（P 推進、A 吸收、- 無；直線後是尾部）。這是構造變化，不表示適應成功` : discrete ? `親代的 ${f.before} ${label}，到了子代變成 ${f.after} ${label}` : `${f.feature === 'size' ? '體型' : f.feature === 'speed' ? '最高游速' : '感知範圍'}比親代${f.after > f.before ? '增加' : '減少'}了約 ${pct(Math.abs(f.after/f.before-1))}`;
         const topic: LiveTopic=discrete ? fresh?'featureNew':'featureKnown' : 'trait';
         const facts={actor:`${TYPE_NAMES[f.type]}的第 ${f.id} 號`,change};
         if (!this.pending.has('feature') || fresh) this.pending.set('feature', {state: {...state,features:[f]},seconds,topic,facts});
@@ -118,6 +119,7 @@ export class ObservationJournal {
       return this.narrator.next(delta>0?'grow':delta<0?'fall':'steady',{delta:Math.abs(delta),population:s.population,ranking:front>=0?`目前數量首位：${TYPE_NAMES[front]}。`:'目前首位並列。',births:Number.isFinite(s.births)&&Number.isFinite(a.births)?`本段出生紀錄：${Math.max(0,s.births-a.births)} 次。`:'本段出生次數未完整記錄。'});
     }
     if (topic === 1) return this.narrator.next('resource',{environment:this.environment(s)});
+    if (s.morphology) return this.narrator.next('morphology', {detail:s.morphology});
     const detail = ([['節能型',s.corners,a.corners,'角'],['多瓣型',s.lobes,a.lobes,'瓣']] as const).flatMap(([name,now,old,unit])=>now===null?[]:[`${name}平均 ${now.toFixed(1)} ${unit}${old!==null&&Math.abs(now-old)>=.15 ? `，比上一段偏向${now>old ? '更多' : '更少'}${unit}的外形` : ''}`]);
     return this.narrator.next(detail.length?'morphology':'morphologyAbsent',{
       detail:detail.join('；'),

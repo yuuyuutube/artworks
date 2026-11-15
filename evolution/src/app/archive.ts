@@ -138,7 +138,7 @@ export class ChamberArchive {
     if(!this.favourites.length){list.textContent='點選一個生物，按星號收藏牠；可以給牠取個暱稱。';return;}
     for(const f of this.favourites){const b=document.createElement('button');b.className='favourite-item';b.textContent=`${f.name||`第 ${f.id} 號`} · ${living.has(f.id)?'仍在活動':'已離開'} #${f.id}`;b.onclick=()=>{
       if(living.has(f.id)){this.pick(f.id);this.setOpen(false);}
-      else void showNotice(f.name||`第 ${f.id} 號`,'牠已不在現存名單，收藏的名字仍留在這份觀察裡。研究筆記可查詢目前保留的家族資料。');
+      else void showNotice(f.name||`第 ${f.id} 號`,'牠已不在現存名單，收藏的名字仍留在這份觀察裡。實驗數據可查詢目前保留的家族資料。');
     };list.append(b);}
   }
 }

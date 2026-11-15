@@ -3,9 +3,12 @@
  * Renderer-independent, deterministic for a given config (same JS engine),
  * fixed logical time step. See docs/EVOLUTION_MODEL.md for the rules.
  *
+ * Model 4 (functional morphology) replaces the movement rule and the body-dependent costs with
+ * values computed from a heritable body; see morphology.ts and docs/MORPHOLOGY_MODEL.md.
+ *
  * Model 1 (STAGE 1: one resource, one type) is the special case produced by
  * `legacyConfig()`. Arithmetic is ordered so that this case is bit-identical to
- * the STAGE 1 engine; tests/legacy.test.ts holds the recorded hashes.
+ * the STAGE 1 engine; tests/stage3.test.ts holds the recorded hashes.
  */
 import { Rng, type RngState } from './rng';
 import { think, N_IN, N_OUT } from './brain';
@@ -15,8 +18,9 @@ import {
 } from './config';
 import {
   type Phenotype, expressPhenotype, mutate, mutateCount, randomGenome,
-  N_TRAITS, GENOME_LEN, T_SENSE, T_REPRO, T_INVEST,
+  N_TRAITS, genomeLength, T_SENSE, T_REPRO, T_INVEST,
 } from './genome';
+import { actuate, bodyFunction, type Motion, type BodyFunction } from './morphology';
 import { Lineage } from './lineage';
 import { type Sample, type Counters, emptyCounters, sampleNow, decimate } from './metrics';
 import { validateConfig, validateEnv, finite, integer } from './validation';
@@ -47,6 +51,8 @@ export interface Organism {
   cell: number;
   reqA: number;
   reqB: number;
+  /** model 4: actuation energy of this tick's movement (computed when moving, paid with metabolism) */
+  mv: number;
   alive: boolean;
 }
 
@@ -78,7 +84,7 @@ export interface Ledger {
   corpse: number;
 }
 
-type OrgState = Omit<Organism, 'genome' | 'ph' | 'cell' | 'reqA' | 'reqB' | 'alive'> & { genome: number[] };
+type OrgState = Omit<Organism, 'genome' | 'ph' | 'cell' | 'reqA' | 'reqB' | 'mv' | 'alive'> & { genome: number[] };
 
 export interface Snapshot {
   version: 2;
@@ -173,15 +179,18 @@ function validateSnapshot(s: Snapshot): void {
     if (ids.has(o.id)) throw new Error('Duplicate organism ID'); ids.add(o.id);
     integer(o.type, 'organism type', 0, s.cfg.model === 1 ? 0 : 2);
     for (const [key, type, m] of [['corners', 1, s.cfg.morph.corners], ['lobes', 2, s.cfg.morph.lobes]] as const) {
-      integer(o[key], key, o.type === type ? m.min : 0, o.type === type ? m.max : 0);
+      const counted = o.type === type && s.cfg.model < 4; // model 4 bodies have no corner / lobe genes
+      integer(o[key], key, counted ? m.min : 0, counted ? m.max : 0);
     }
-    if (!Array.isArray(o.genome) || o.genome.length !== GENOME_LEN || !o.genome.every(Number.isFinite)) throw new Error('Invalid genome');
+    if (!Array.isArray(o.genome) || o.genome.length !== genomeLength(s.cfg.model) || !o.genome.every(Number.isFinite)) throw new Error('Invalid genome');
     finite(o.x, 'x', 0, s.cfg.width - 1e-7); finite(o.y, 'y', 0, s.cfg.height - 1e-7);
     finite(o.energy, 'organism energy', 0, expressPhenotype(Float64Array.from(o.genome), s.cfg, o.type, o.corners, o.lobes).capacity + 1e-8);
     finite(o.heading, 'heading', -Math.PI, Math.PI); finite(o.speed, 'speed'); integer(o.age, 'age'); integer(o.offspring, 'offspring');
   }
   const parents = new Map<number, number>();
-  for (const row of s.lineage as any[]) { integer(row[0], 'lineage id', 1, s.nextId - 1); if (parents.has(row[0])) throw new Error('Duplicate lineage ID'); parents.set(row[0], row[1]); }
+  for (const row of s.lineage as any[]) {
+    if (row[9] != null && (!Array.isArray(row[9]) || row[9].length !== genomeLength(s.cfg.model) || !row[9].every(Number.isFinite))) throw new Error('Invalid lineage genome');
+    integer(row[0], 'lineage id', 1, s.nextId - 1); if (parents.has(row[0])) throw new Error('Duplicate lineage ID'); parents.set(row[0], row[1]); }
   for (const id of parents.keys()) {
     const seen = new Set<number>(); let current = id;
     while (parents.has(current)) { if (seen.has(current)) throw new Error('Cyclic lineage'); seen.add(current); current = parents.get(current)!; }
@@ -225,11 +234,12 @@ export class Simulation {
   private inp = new Float64Array(N_IN);
   private out = new Float64Array(N_OUT);
   private extinct = false;
+  private motion: Motion = { v: 0, turn: 0, cost: 0 };
 
   constructor(cfg: SimConfig, snap?: Snapshot) {
     validateConfig(cfg);
     this.cfg = JSON.parse(JSON.stringify(cfg));
-    if (![1, 2, MODEL_VERSION].includes(this.cfg.model)) throw new Error(`Unsupported model version ${this.cfg.model}`);
+    if (![1, 2, MODEL_VERSION, 4].includes(this.cfg.model)) throw new Error(`Unsupported model version ${this.cfg.model}`);
     if (this.cfg.types.length !== N_TYPES) throw new Error(`config.types must list ${N_TYPES} types`);
     this.env = { ...this.cfg.env };
     this.envB = { regrowthRate: this.cfg.resourceB.regrowthRate, influx: this.cfg.resourceB.influx, cellCapacity: this.cfg.resourceB.cellCapacity };
@@ -266,7 +276,7 @@ export class Simulation {
       this.migratedFrom = snap.migratedFrom;
       for (const s of snap.orgs) {
         const genome = Float64Array.from(s.genome);
-        this.orgs.push({ ...s, genome, ph: expressPhenotype(genome, this.cfg, s.type, s.corners, s.lobes), cell: 0, reqA: 0, reqB: 0, alive: true });
+        this.orgs.push({ ...s, genome, ph: expressPhenotype(genome, this.cfg, s.type, s.corners, s.lobes), cell: 0, reqA: 0, reqB: 0, mv: 0, alive: true });
         const node = this.lineage.nodes.get(s.id);
         if (node && node.genome) node.genome = genome; // share one array between organism and record
       }
@@ -289,7 +299,9 @@ export class Simulation {
     for (let i = 0; i < kinds.length; i++) {
       const genome = f.genomes && f.genomes.length
         ? Float64Array.from(f.genomes[i % f.genomes.length])
-        : randomGenome(this.rng, f.traitSd, f.weightSd);
+        : cfg.model >= 4
+          ? randomGenome(this.rng, f.traitSd, f.weightSd, genomeLength(cfg.model), cfg.morphology!.founderSd)
+          : randomGenome(this.rng, f.traitSd, f.weightSd);
       const k = kinds[i];
       this.spawn(genome, this.rng.next() * cfg.width, this.rng.next() * cfg.height, f.energyFrac, k.type, k.corners, k.lobes);
     }
@@ -310,6 +322,7 @@ export class Simulation {
     const seen = [0, 0, 0];
     const make = (type: number, corners?: number, lobes?: number) => {
       integer(type, 'founder type', 0, 2);
+      if (this.cfg.model >= 4) { out.push({ type, corners: 0, lobes: 0 }); return; }
       const i = seen[type]++;
       out.push({
         type,
@@ -379,7 +392,7 @@ export class Simulation {
     const o: Organism = {
       id, parentId: -1, founderId: id, generation: 0, birthTick: this.tick,
       genome, type, corners, lobes, ph, x, y, heading: (this.rng.next() - 0.5) * TAU, speed: 0,
-      energy: energyFrac * ph.capacity, age: 0, offspring: 0, cell: 0, reqA: 0, reqB: 0, alive: true,
+      energy: energyFrac * ph.capacity, age: 0, offspring: 0, cell: 0, reqA: 0, reqB: 0, mv: 0, alive: true,
     };
     this.ledger.injected += o.energy;
     this.orgs.push(o);
@@ -396,15 +409,17 @@ export class Simulation {
     genome: ArrayLike<number>, x: number, y: number, energyFrac = this.cfg.founders.energyFrac,
     kind: { type?: number; corners?: number; lobes?: number } = {},
   ): Organism {
-    if (genome.length !== GENOME_LEN) throw new Error(`genome length must be ${GENOME_LEN}`);
+    const len = genomeLength(this.cfg.model);
+    if (genome.length !== len) throw new Error(`genome length must be ${len}`);
     const type = kind.type ?? 0;
     if (!Array.from(genome).every(Number.isFinite)) throw new Error('Genome must contain finite numbers');
     finite(x, 'release x', -Number.MAX_VALUE); finite(y, 'release y', -Number.MAX_VALUE); finite(energyFrac, 'release energy fraction', 0, 1);
     if (!Number.isInteger(type) || type < 0 || type >= N_TYPES) throw new Error(`unknown type ${type}`);
     if (this.cfg.model === 1 && type !== 0) throw new Error('model 1 has a single organism type');
     const m = this.cfg.morph;
-    const corners = type === TYPE_GRAZER ? this.checkCount(kind.corners ?? m.corners.min, m.corners, 'corners') : 0;
-    const lobes = type === TYPE_GENERALIST ? this.checkCount(kind.lobes ?? m.lobes.min, m.lobes, 'lobes') : 0;
+    const counted = this.cfg.model < 4;
+    const corners = counted && type === TYPE_GRAZER ? this.checkCount(kind.corners ?? m.corners.min, m.corners, 'corners') : 0;
+    const lobes = counted && type === TYPE_GENERALIST ? this.checkCount(kind.lobes ?? m.lobes.min, m.lobes, 'lobes') : 0;
     const cx = Math.min(this.cfg.width - 1e-6, Math.max(0, x));
     const cy = Math.min(this.cfg.height - 1e-6, Math.max(0, y));
     const o = this.spawn(Float64Array.from(genome), cx, cy, energyFrac, type, corners, lobes);
@@ -437,7 +452,7 @@ export class Simulation {
     const demA = this.demA, demB = this.demB;
     const W = cfg.width, H = cfg.height, cs = cfg.cellSize, cols = this.cols;
     const maxX = W - 1e-6, maxY = H - 1e-6;
-    const ca = Math.cos(cfg.sensorAngle), sa = Math.sin(cfg.sensorAngle);
+    const ca0 = Math.cos(cfg.sensorAngle), sa0 = Math.sin(cfg.sensorAngle);
     const capA = this.env.cellCapacity, capB = this.envB.cellCapacity;
     const invCapA3 = capA > 0 ? 1 / (3 * capA) : 0;
     const invCapB3 = capB > 0 ? 1 / (3 * capB) : 0;
@@ -445,6 +460,7 @@ export class Simulation {
     const inp = this.inp, out = this.out, rng = this.rng;
     const nOrg = orgs.length;
     const c = this.counters;
+    const m4 = cfg.model >= 4, mc = cfg.morphology!, motion = this.motion;
 
     // 1. biomass field (what organisms can sense of each other)
     bio.fill(0);
@@ -461,6 +477,9 @@ export class Simulation {
       const ph = o.ph;
       const ch = Math.cos(o.heading), sh = Math.sin(o.heading);
       const range = ph.traits[T_SENSE];
+      // model 4: rays leave the anterior tip of the body at the organism's own heritable half-angle
+      const ca = m4 ? ph.spreadCos! : ca0, sa = m4 ? ph.spreadSin! : sa0;
+      const sx = m4 ? o.x + ch * ph.front! : o.x, sy = m4 ? o.y + sh * ph.front! : o.y;
       for (let k = 0; k < 3; k++) {
         let dx: number, dy: number;
         if (k === 0) { dx = ch * ca + sh * sa; dy = sh * ca - ch * sa; }
@@ -469,7 +488,7 @@ export class Simulation {
         let rA = 0, rB = 0, b = 0;
         for (let j = 1; j <= 3; j++) {
           const d = (range * j) / 3;
-          const px = o.x + dx * d, py = o.y + dy * d;
+          const px = sx + dx * d, py = sy + dy * d;
           if (px < 0 || py < 0 || px >= W || py >= H) continue; // outside reads as barren
           const cell = Math.floor(py / cs) * cols + Math.floor(px / cs);
           rA += resA[cell];
@@ -484,10 +503,17 @@ export class Simulation {
       inp[7] = o.energy / ph.capacity;
       think(o.genome, N_TRAITS, inp, out);
 
-      const nextSpeed = out[1] * ph.vmax;
-      const turn = cfg.model >= 3
-        ? boundedTurn(out[0] * cfg.maxTurn, nextSpeed, Math.max(cfg.minTurnRadius ?? 12, ph.radius * 2))
-        : out[0] * cfg.maxTurn;
+      let nextSpeed: number, turn: number;
+      if (m4) {
+        // the controller states an intent; the body turns it into motion and an actuation cost
+        actuate(ph.fn!, mc, cfg.maxTurn, out[0], out[1], motion);
+        nextSpeed = motion.v; turn = motion.turn; o.mv = motion.cost * ph.mass;
+      } else {
+        nextSpeed = out[1] * ph.vmax;
+        turn = cfg.model >= 3
+          ? boundedTurn(out[0] * cfg.maxTurn, nextSpeed, Math.max(cfg.minTurnRadius ?? 12, ph.radius * 2))
+          : out[0] * cfg.maxTurn;
+      }
       let h = o.heading + turn;
       if (h > Math.PI) h -= TAU; else if (h < -Math.PI) h += TAU;
       o.heading = h;
@@ -548,7 +574,7 @@ export class Simulation {
         this.ledger.assimilationLoss += gotB * (1 - en.assimilation);
         c.typeUptakeB[ty] += gotB;
       }
-      const move = ph.moveCoef * o.speed * o.speed;
+      const move = m4 ? o.mv : ph.moveCoef * o.speed * o.speed;
       const cost = ph.fixedCost + move;
       const paid = cost < o.energy ? cost : o.energy;
       o.energy -= paid;
@@ -592,10 +618,10 @@ export class Simulation {
       const transfer = ph.traits[T_INVEST] * o.energy;
       if (transfer <= ph.buildCost) continue; // cannot afford a body like its own
       if (alive + born.length + (nOrg - i - 1) >= cfg.maxPopulation) { c.capHits++; continue; }
-      const { genome } = mutate(o.genome, rng, cfg.mutation);
-      // discrete genes: type is always inherited; counts may step by one
-      const corners = o.type === TYPE_GRAZER ? mutateCount(o.corners, cfg.morph.corners, rng) : 0;
-      const lobes = o.type === TYPE_GENERALIST ? mutateCount(o.lobes, cfg.morph.lobes, rng) : 0;
+      const { genome } = mutate(o.genome, rng, cfg.mutation, m4 ? mc : undefined);
+      // discrete genes: type is always inherited; counts may step by one (models 2-3 only)
+      const corners = !m4 && o.type === TYPE_GRAZER ? mutateCount(o.corners, cfg.morph.corners, rng) : 0;
+      const lobes = !m4 && o.type === TYPE_GENERALIST ? mutateCount(o.lobes, cfg.morph.lobes, rng) : 0;
       const cph = expressPhenotype(genome, cfg, o.type, corners, lobes);
       const build = cph.buildCost;
       o.energy -= transfer;
@@ -617,7 +643,7 @@ export class Simulation {
         x: Math.min(maxX, Math.max(0, o.x + Math.cos(ang) * dist)),
         y: Math.min(maxY, Math.max(0, o.y + Math.sin(ang) * dist)),
         heading: (rng.next() - 0.5) * TAU, speed: 0, energy: endow, age: 0, offspring: 0,
-        cell: 0, reqA: 0, reqB: 0, alive: true,
+        cell: 0, reqA: 0, reqB: 0, mv: 0, alive: true,
       });
       o.offspring++;
       c.births++;
@@ -682,6 +708,16 @@ export class Simulation {
   expectedEnergy(): number {
     const l = this.ledger;
     return l.injected + l.regrowth + l.regrowthB - l.metabolism - l.assimilationLoss - l.birthCost - l.corpse;
+  }
+
+  /**
+   * Model 4: mechanics implied by an organism's own morphology genes. Identical to `o.ph.fn` when
+   * the body is functional; in the neutral control (`functional: false`) it is what the genes
+   * would do, so drift of the same descriptors can be compared with the functional runs.
+   */
+  geneFunction(o: Organism): BodyFunction {
+    const mc = this.cfg.morphology!;
+    return mc.functional ? o.ph.fn! : bodyFunction(o.ph.morph!, mc, this.cfg.maxTurn);
   }
 
   /** Living organisms per ecological type. */
