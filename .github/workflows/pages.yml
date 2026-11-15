@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
@@ -42,13 +42,28 @@ jobs:
       - name: Publish compiled ORBIT at its existing URL
         # Jekyll's Docker action creates root-owned output on the runner.
         run: sudo rsync -a --delete orbit/dist/ _site/orbit/
+      # Historical scientific hashes were recorded with Node 16.14.2 / its V8 math.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 16.14.2
+      - name: Install Evolution dependencies
+        run: npm ci
+        working-directory: evolution
+      - name: Test and build Evolution
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+        working-directory: evolution
+      - name: Publish compiled Evolution
+        run: sudo rsync -a --delete evolution/dist/ _site/evolution/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
