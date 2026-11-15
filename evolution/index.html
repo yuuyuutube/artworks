@@ -1,74 +1,185 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evolution Machine — observation chamber (diagnostic)</title>
-<style>
-  :root { --paper:#f8f2e7; --ink:#2e1a47; --soft:#7d7390; --line:#e3d8c6; --blue:#7cc6dc; --orange:#f0924a; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--paper); color:var(--ink);
-    font: 13px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
-  #app { display:grid; grid-template-columns: 1fr 300px; height:100%; }
-  #stage { position:relative; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; padding:18px; }
-  #world { max-width:100%; max-height:100%; border-radius:22px; box-shadow:0 1px 0 #fff inset, 0 18px 50px -24px rgba(46,26,71,.45); cursor:crosshair; touch-action:none; }
-  aside { border-left:1px solid var(--line); padding:20px 18px; overflow:auto; }
-  h1 { font: 600 19px/1.1 Georgia, "Times New Roman", serif; letter-spacing:.02em; margin:0 0 2px; }
-  .sub { color:var(--soft); font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:16px; }
-  h2 { font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--soft); margin:18px 0 6px; font-weight:600; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; }
-  .grid b { font: 600 17px Georgia, serif; display:block; }
-  .grid span { color:var(--soft); font-size:11px; }
-  canvas.chart { width:100%; height:74px; display:block; border-bottom:1px solid var(--line); }
-  .legend { display:flex; flex-wrap:wrap; gap:2px 10px; font-size:10.5px; color:var(--soft); margin-top:4px; }
-  .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
-  .row { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
-  button { font:inherit; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer; }
-  button:hover { border-color:var(--ink); }
-  button.on { background:var(--ink); color:var(--paper); border-color:var(--ink); }
-  label { display:block; color:var(--soft); font-size:11px; margin-top:8px; }
-  label output { float:right; color:var(--ink); }
-  input[type=range] { width:100%; accent-color:var(--ink); margin:2px 0 0; }
-  #inspect { font-size:12px; min-height:92px; }
-  #inspect table { border-collapse:collapse; width:100%; }
-  #inspect td { padding:1px 0; } #inspect td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-  .hint { color:var(--soft); font-size:11px; }
-  @media (max-width: 760px) { #app { grid-template-columns:1fr; grid-template-rows:56vh auto; } aside { border-left:0; border-top:1px solid var(--line); } }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe3">
+<title>Evolution Machine</title>
+<meta name="description" content="An observation chamber for a small artificial world: organisms that inherit, mutate, compete and adapt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/app/style.css">
 </head>
 <body>
-<div id="app">
-  <div id="stage"><canvas id="world"></canvas></div>
-  <aside>
-    <h1>Evolution Machine</h1>
-    <div class="sub">Stage 1 · diagnostic chamber</div>
-    <div class="grid">
-      <div><b id="s-pop">–</b><span>organisms</span></div>
-      <div><b id="s-gen">–</b><span>mean generation</span></div>
-      <div><b id="s-tick">–</b><span>tick</span></div>
-      <div><b id="s-res">–</b><span>resource / capacity</span></div>
-    </div>
-    <h2>Population &amp; resource</h2>
-    <canvas class="chart" id="c-pop"></canvas>
-    <div class="legend"><span><i style="background:var(--ink)"></i>population</span><span><i style="background:var(--blue)"></i>resource</span></div>
-    <h2>Mean traits (scaled to gene range)</h2>
-    <canvas class="chart" id="c-traits"></canvas>
-    <div class="legend" id="trait-legend"></div>
-    <h2>Time</h2>
-    <div class="row" id="speeds"></div>
-    <h2>Environment</h2>
-    <label>Regrowth rate <output id="o-regrow"></output><input id="i-regrow" type="range" min="0" max="0.03" step="0.0005"></label>
-    <label>Cell capacity <output id="o-cap"></output><input id="i-cap" type="range" min="1" max="20" step="0.5"></label>
-    <h2>Specimen</h2>
-    <div id="inspect"><span class="hint">Click an organism to inspect it. Shift-click the chamber to introduce a copy of the inspected organism (or a random one).</span></div>
-    <h2>Experiment</h2>
-    <div class="row">
-      <button id="b-new">New seed</button><button id="b-save">Save</button><button id="b-load">Load</button>
-      <input id="f-load" type="file" accept="application/json" hidden>
-    </div>
-    <div class="hint" id="seed"></div>
-  </aside>
+<canvas id="field" aria-hidden="true"></canvas>
+<canvas id="life" tabindex="0" role="img" aria-label="Living ecosystem. Click a specimen, or use left and right square brackets to inspect organisms. Drag to pan; use zoom buttons to magnify." aria-describedby="canvas-help"></canvas>
+<p id="canvas-help" class="sr-only">Space pauses or resumes. Keys 1 to 4 choose target speed. N opens field notes. Square brackets select the previous or next living organism. F follows the selection. Escape closes the current panel or cancels placement.</p>
+
+<header id="title" class="chrome">
+  <h1>Evolution <em>Machine</em></h1>
+  <p id="caption">Observation chamber</p>
+</header>
+
+<nav id="experience-modes" class="chrome" aria-label="觀看方式">
+  <button data-mode="watch" aria-pressed="false" title="只看水域，收起研究工具">靜觀</button>
+  <button data-mode="explore" aria-pressed="true" title="選取、追蹤與收藏一個生命">探索</button>
+  <button data-mode="research" aria-pressed="false" title="打開族群趨勢與實驗工具">研究</button>
+</nav>
+<div id="studio-tools" class="chrome" role="group" aria-label="觀察箱工具">
+  <button id="vault-toggle" class="pill" aria-expanded="false" aria-controls="vault-panel">收藏與續看</button>
+  <button id="sound-toggle" class="pill" aria-expanded="false" aria-controls="sound-panel">環境音</button>
+  <button id="help-toggle" class="pill" aria-expanded="false" aria-controls="onboarding">?</button>
+  <button id="fullscreen-toggle" class="pill" aria-label="切換全螢幕" aria-pressed="false">⛶</button>
+  <select id="ui-language" aria-label="資料介面語言" title="切換研究筆記、環境實驗與個體資料的語言"><option value="zh">中文</option><option value="en">EN</option></select>
 </div>
-<script type="module" src="/src/viewer/main.ts"></script>
+<section id="sound-panel" class="card studio-panel" hidden aria-label="水域環境音">
+  <button id="sound-close" class="close" aria-label="關閉環境音">×</button>
+  <div class="kicker">水域的聲音</div><h2>聽見流動</h2>
+  <p class="hint">柔和的和聲隨族群比例與食物豐度緩慢改變。戴上耳機，也可以只是靜靜看。</p>
+  <button id="sound-enable" class="pill" aria-pressed="false">開啟環境音</button>
+  <label class="sound-volume" for="sound-volume">音量 <output id="sound-volume-label">35%</output></label>
+  <input id="sound-volume" type="range" min="0" max="100" step="1" value="35">
+  <p class="hint" id="sound-status" role="status">預設靜音，按下按鈕才開始。觀測暫停或離開分頁時，聲音也會休息。</p>
+</section>
+<section id="vault-panel" class="card studio-panel" hidden aria-label="收藏與續看">
+  <button id="vault-close" class="close" aria-label="關閉收藏庫">×</button>
+  <div class="kicker">留下這片水域</div><h2>收藏與續看</h2>
+  <p id="vault-status" class="hint" role="status">正在開啟本機收藏庫…</p>
+  <div id="vault-recovery" class="recovery-note" hidden><p>上次的觀察仍保留在下方，選「接著看」即可接續。</p><button id="vault-new-start" class="link">繼續目前這箱，開始自動保存</button></div>
+  <label for="world-name">這片水域的名字</label><input id="world-name" maxlength="48" type="text" autocomplete="off">
+  <div class="row"><button id="vault-save" class="pill dark">收藏這一刻</button><button id="vault-export" class="pill">匯出檔案</button></div>
+  <p class="hint">自動保留最近兩次存檔，另可收藏6個時點。僅存在這台裝置；清除瀏覽器資料會移除收藏，重要觀察請另匯出檔案。隱藏分頁時不會持續演化。</p>
+  <h3>喜歡的小傢伙</h3><div id="favourite-list" class="hint"></div>
+  <h3>保存的觀察</h3><div id="vault-list"></div>
+</section>
+<section id="onboarding" class="card" aria-label="觀察小提示" hidden>
+  <span class="kicker" id="onboarding-step"></span><h2 id="onboarding-title"></h2><p id="onboarding-text"></p>
+  <div class="row"><button id="onboarding-next" class="pill dark">下一個提示</button><button id="onboarding-dismiss" class="link">先自己看看</button></div>
+</section>
+<span id="save-status" class="sr-only" role="status"></span>
+
+<button id="notes-toggle" class="chrome pill" aria-expanded="false" aria-controls="notes">研究筆記</button>
+<button id="observer-toggle" class="chrome pill" aria-expanded="false" aria-controls="observer-panel">觀察員紀錄 <span id="observer-count">0</span><span id="observer-unread" class="unread-dot" aria-hidden="true" hidden></span></button>
+<section id="observer-panel" class="card" aria-label="本次瀏覽的觀察員紀錄" hidden>
+  <button class="close" id="observer-close" aria-label="關閉觀察員紀錄">×</button>
+  <div class="observer-heading"><div><h2>觀察員紀錄</h2><p id="observer-status" class="hint">正在觀察 · 只記錄本次瀏覽</p></div><a class="observer-avatar-link" href="./avatar-editor.html" target="_blank" rel="noopener" aria-label="開啟研究員造型調整工具" title="調整研究員造型"><img class="observer-avatar" src="./observer.svg" width="68" height="76" alt=""></a></div>
+  <div class="observer-controls"><label><input id="observer-enabled" type="checkbox" checked> 文字播報</label><label>間隔 <select id="observer-interval"><option value="20">20 秒</option><option value="60" selected>1 分鐘</option><option value="180">3 分鐘</option><option value="600">10 分鐘</option></select></label></div>
+  <p class="hint observer-limits">最多 200 行。觀測進行時定期記錄，重大發現隨時插播。</p>
+  <div id="observer-article" role="log" aria-live="polite" aria-relevant="additions" aria-label="本次觀察實況"></div>
+</section>
+
+<section id="specimen" class="card" hidden>
+  <button class="close" id="spec-close" aria-label="Close">×</button>
+  <div class="kicker" id="spec-kicker">Specimen</div>
+  <h2 id="spec-title">No. —</h2>
+  <p class="lineage" id="spec-lineage"></p>
+  <canvas id="spec-portrait" aria-hidden="true"></canvas>
+  <div class="vitals" id="spec-vitals"></div>
+  <div class="traits" id="spec-traits"></div>
+  <p class="hint" id="spec-ecology"></p>
+  <details id="ancestry"><summary>Lineage &amp; genome</summary><div id="lineage-list"></div><p id="lineage-status" class="hint"></p><canvas id="ancestor-portrait" aria-label="Recorded ancestor morphology preview" role="img"></canvas><p id="ancestor-caption" class="hint"></p><pre id="spec-genome"></pre></details>
+  <div class="row">
+    <button class="pill" id="spec-follow" aria-pressed="false">跟隨牠</button>
+    <button class="pill" id="spec-favourite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.34l-5.62 2.96 1.07-6.27L2.9 9.6l6.3-.9Z"/></svg><span id="spec-favourite-label">收藏牠</span></button>
+    <button class="pill" id="spec-clone">放入同源個體</button>
+  </div>
+  <label class="spec-name" for="spec-name">收藏暱稱 <input id="spec-name" maxlength="32" type="text" placeholder="收藏後可取名字" disabled></label>
+</section>
+
+<section id="climate" class="card chrome">
+  <button class="kicker" id="climate-toggle" aria-expanded="false" aria-controls="climate-body" aria-label="Show or hide climate controls">Climate &amp; experiments</button>
+  <div class="body" id="climate-body">
+  <p class="hint">Changes apply now and are logged. Productivity scales regrowth and influx; richness is energy capacity per cell before fertility.</p>
+  <label>Resource <select id="i-resource"><option value="A">A · blue</option><option value="B">B · green</option></select></label>
+  <label><span>Productivity <output id="o-prod"></output></span>
+    <input id="i-prod" type="range" min="0" max="2.5" step="0.05"></label>
+  <label><span>Richness <output id="o-rich"></output></span>
+    <input id="i-rich" type="range" min="2" max="20" step="0.5"></label>
+  <div class="row">
+    <button class="pill" id="b-release">Release a newcomer</button>
+    <label>Newcomer <select id="i-type"><option value="0">Orange–blue forager</option><option value="1">Blue–green grazer</option><option value="2">Pink–orange generalist</option></select></label>
+  </div>
+  <div class="row small">
+    <button class="link" id="b-new">New world</button>
+    <button class="link" id="b-save">Save</button>
+    <button class="link" id="b-load">Open…</button>
+    <a class="link" href="./diagnostic.html">Diagnostics</a>
+    <input id="f-load" type="file" accept="application/json" hidden>
+  </div>
+  </div>
+</section>
+
+<nav id="transport" class="chrome">
+  <button id="b-play" class="icon" aria-label="Pause">❚❚</button>
+  <div id="speeds"></div>
+  <span class="sep"></span>
+  <button id="b-zout" class="icon" aria-label="Zoom out">−</button>
+  <output id="zoom-value" aria-label="縮放倍率" aria-live="off" title="縮放倍率（最遠視野為 1×）">3.375×</output>
+  <button id="b-zin" class="icon" aria-label="Zoom in">+</button>
+  <span id="clock"></span>
+</nav>
+
+<aside id="notes" aria-hidden="true" inert aria-label="Population field notes">
+  <button class="close" id="notes-close" aria-label="Close">×</button>
+  <div class="kicker">Field notes</div>
+  <h2>The population</h2>
+  <div class="stats" id="stats"></div>
+  <p class="hint" id="pace"></p>
+  <figure><canvas class="chart tall" id="c-pop" aria-label="Recorded population and resource history" role="img" aria-describedby="pop-scale"></canvas>
+    <figcaption><i class="sw ink"></i>living organisms <i class="sw blue"></i>resource, share of capacity <i class="sw tick"></i>interventions</figcaption></figure>
+  <p class="hint" id="pop-scale"></p>
+  <h3>Three ecological types</h3>
+  <p class="hint">Designed founder categories, not observed speciation. Rates below cover the last recorded interval; populations and energy are current. A/B uptake and costs use energy units per tick.</p>
+  <div id="type-stats"></div>
+  <canvas class="chart tall" id="c-types" role="img" aria-label="Recorded populations by ecological type" aria-describedby="type-scale"></canvas>
+  <p id="type-scale" class="hint"></p>
+  <details><summary>Morphology distributions</summary><pre id="morph-stats"></pre><canvas class="chart" id="c-morph" role="img" aria-label="Recorded mean corner and lobe counts" aria-describedby="morph-scale"></canvas><p class="hint" id="morph-scale"></p></details>
+  <h3>Mean traits</h3>
+  <div id="trait-rows"></div>
+  <h3>Diversity</h3>
+  <p class="hint">Size: model scale. Speed: world units/tick. Sensing: world units. Breeding: fraction of capacity. Investment: fraction of parental energy. Values are mean ± population standard deviation; each trend uses its own labeled scale.</p>
+  <figure><canvas class="chart" id="c-div" role="img" aria-label="Raw gene diversity history" aria-describedby="div-scale"></canvas>
+    <figcaption><i class="sw ink"></i>body genes <i class="sw orange"></i>controller genes — variance across the population</figcaption></figure>
+  <p class="hint" id="div-scale"></p>
+  <h3>Chronicle</h3>
+  <ol id="events"></ol>
+  <details id="research-details"><summary>Evolution laboratory</summary>
+    <p class="hint">Fresh independent experiments using this world's initial configuration. Current progress and live interventions are not copied. The observation chamber pauses while the batch runs. Experiments continue in hidden tabs, subject to browser throttling; Cancel stops them. Finite-run survival does not establish permanent coexistence.</p>
+    <label>First seed <input id="lab-seed" type="number" value="1" min="0" step="1"></label>
+    <label>Replicates <input id="lab-replicates" type="number" min="1" max="8" value="3"></label>
+    <label>Ticks per run <input id="lab-ticks" type="number" min="100" max="1000000" step="100" value="6000"></label>
+    <label>Comparison <select id="lab-scenario"><option value="resources">A-rich / B-rich / mixed (same nominal cell capacity)</option><option value="mutation">No mutation / default mutation</option><option value="spatial">Uniform / patchy (also changes abundance)</option></select></label>
+    <div class="row"><button id="lab-run" class="pill">Run experiments</button><button id="lab-cancel" class="pill" disabled>Cancel</button><button id="lab-export" class="pill" disabled>Export results</button></div>
+    <p id="lab-status" class="hint" role="status">Ready. No experiments run yet.</p><div id="lab-results"></div>
+  </details>
+  <details><summary>Exact state checkpoints</summary><p class="hint">Keep up to three full states in memory. Restore replaces the world after confirmation. These are exact saved states, not continuous time travel; save a world file for durable storage.</p><button class="pill" id="checkpoint-add">Capture current state</button><div id="checkpoints"></div></details>
+  <details><summary>Discovery log</summary><p class="hint">Measured sample changes with explicit rules; no inferred intentions or claims of adaptation. Most recent 50 observations.</p><ol id="discoveries"></ol></details>
+  <h3>How to read a specimen</h3>
+  <dl class="legend">
+    <dt>Body scale</dt><dd>size gene; displayed radius is enlarged ×1.5. Shape also changes area; it is not a physical footprint.</dd>
+    <dt>Elongation, tail length</dt><dd>forager maximum speed gene; other types use their own inherited silhouettes</dd>
+    <dt>Tail beat</dt><dd>how fast it is moving now</dd>
+    <dt>Internal structures</dt><dd>grazer rays run from the energy core toward the inside of the membrane. Generalist lobes have 0–3 inherited decorative particles each; they do not add genes or capabilities.</dd>
+    <dt>Antennae</dt><dd>only the forager has external antennae. Selected dotted rays show the actual three sensor directions for every type; internal details are visual metaphors.</dd>
+    <dt>Side notch</dt><dd>forager's share of energy given to each offspring</dd>
+    <dt>Outline ripples</dt><dd>forager controller genes, used decoratively; no modeled membrane adaptation</dd>
+    <dt>Form and colour family</dt><dd>orange–blue oval = forager; blue–green polygon = grazer; pink–orange lobes = generalist. Within-family tint uses two neutral inherited markers.</dd>
+    <dt>Corners / lobes</dt><dd>inherited integer traits, changed only at birth; affect uptake, maintenance and construction. More is not always better.</dd>
+    <dt>Dark nucleus</dt><dd>energy reserve metaphor, not a simulated organ</dd>
+    <dt>Water, sediment</dt><dd>blue = A, green tint = B. Smoothed decorative maps; motes are not countable food items. Read availability in field notes.</dd>
+    <dt>Division, fading</dt><dd>observed births and deaths, shown briefly at low speeds. Model 2 dissipates corpse reserves; legacy model 1 returns them to A.</dd>
+  </dl>
+  <p class="fine">Organisms move using inherited controllers. Births require energy and maturity; deaths arise from starvation or age-dependent random hazard. Three types are designed starting categories, not observed speciation. Diversity is mean raw gene variance, not heterozygosity. Birth/death rates cover the latest recorded interval; lineage and trait statistics use the latest recorded sample. Save a snapshot to preserve interventions; the seed alone reproduces only the initial experiment. Hidden tabs suspend simulation time without catching up. At high speed the frame budget may lower actual tick rate; every executed tick uses the same scientific rules. See docs/STAGE3_REPORT.md for measured evidence.</p>
+</aside>
+
+<div id="toast" hidden></div>
+<div id="extinct" hidden>
+  <p class="kicker">The chamber is empty</p>
+  <h2 id="extinct-title">Extinct</h2>
+  <div class="row"><button class="pill dark" id="b-ext-new">Begin a new world</button><button class="pill" id="b-ext-release">Release newcomers</button></div>
+</div>
+
+<script type="module" src="/src/app/main.ts"></script>
 </body>
 </html>
