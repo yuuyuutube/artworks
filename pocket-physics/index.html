@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8e4dc">
+  <meta name="description" content="反重力沙漏、不破的泡泡、四維鏡子與聲音液體。把不可能的物理，握在手裡。">
+  <title>反重力沙漏｜POCKET PHYSICS</title>
+  <link rel="canonical" href="https://yuuyuutube.github.io/tools/pocket-physics/">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="Pocket Physics">
+  <meta property="og:title" content="Pocket Physics — 不可能的物理玩具">
+  <meta property="og:description" content="反重力沙漏、不破的泡泡、四維鏡子與聲音液體。把不可能的物理，握在手裡。">
+  <meta property="og:url" content="https://yuuyuutube.github.io/tools/pocket-physics/">
+  <meta property="og:image" content="https://yuuyuutube.github.io/tools/pocket-physics/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pocket Physics：紙色舞台上的四件物理玩具。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pocket Physics — 不可能的物理玩具">
+  <meta name="twitter:description" content="反重力沙漏、不破的泡泡、四維鏡子與聲音液體。把不可能的物理，握在手裡。">
+  <meta name="twitter:image" content="https://yuuyuutube.github.io/tools/pocket-physics/assets/og.png">
+  <meta name="twitter:image:alt" content="Pocket Physics：四件不同墨色的不可能物理玩具。">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6M12 7v.1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="2.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 10 7-10 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 1 7M5 5v5h5"/></symbol>
+    <symbol id="i-reverse" viewBox="0 0 24 24"><path d="M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4"/></symbol>
+    <symbol id="i-float" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 0 1 13-3l2 3M20 4v5h-5M19 15a7.5 7.5 0 0 1-13 3l-2-3M4 20v-5h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-breathe" viewBox="0 0 32 32"><path d="M4 12h15a4 4 0 1 0-4-4M4 17h22a3 3 0 1 1-3 3M7 22h7"/><circle cx="25" cy="6" r="2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 32 32"><rect x="12" y="3" width="8" height="16" rx="4"/><path d="M8 14v2a8 8 0 0 0 16 0v-2M16 24v5m-5 0h10"/></symbol>
+    <symbol id="i-add-bubble" viewBox="0 0 24 24"><circle cx="10" cy="14" r="6"/><path d="M18 2v8m-4-4h8"/></symbol>
+    <symbol id="i-release" viewBox="0 0 24 24"><path d="M4 10c3-5 5 5 8 0s5 5 8 0M4 16c3-5 5 5 8 0s5 5 8 0"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 16V4l6 2v4l-6-2"/><ellipse cx="10.5" cy="17.5" rx="3.5" ry="2.5"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M9 16V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4ZM17 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Zm13 1 5 5m0-5-5 5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="header">
+      <button class="icon-button" id="collection-open" aria-label="藏品" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <nav aria-label="展品導覽" class="header-actions">
+        <button class="icon-button next-exhibit" id="next-exhibit" aria-label="下一件藏品" title="下一件藏品"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="icon-button subtle" id="notes-open" aria-label="詢問館員" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
+      </nav>
+    </header>
+
+    <main class="room" id="exhibit-room">
+      <div class="exhibit-heading"><h1>反重力<br>沙漏</h1></div>
+
+      <div class="artwork" id="artwork">
+        <canvas id="hourglass" tabindex="0" role="slider" aria-label="沙漏旋轉角度。拖曳轉動，左右方向鍵調整，Home 回正。" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="-12" aria-valuetext="負 12 度" aria-describedby="gesture-hint">你的瀏覽器需要支援 Canvas 才能體驗反重力沙漏。</canvas>
+        <div class="angle-indicator" aria-hidden="true"><svg><use href="#i-rotate"/></svg><span id="angle-value">−12°</span></div>
+        <div class="gesture-hint" id="gesture-hint"><span class="gesture-line"></span><span>拖曳沙漏，轉個方向</span></div>
+      </div>
+
+      <aside class="field-panel" aria-label="重力控制">
+        <div class="field-header"><h2>重力</h2><output id="gravity-value" for="strength">1.00<span> g</span></output></div>
+        <div class="gravity-dial" id="gravity-dial" tabindex="0" role="slider" aria-label="重力方向。拖曳指針，方向鍵調整。" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="向上" aria-describedby="dial-hint">
+          <svg class="dial-face" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="dial-track" cx="100" cy="100" r="83"/>
+            <path class="dial-ticks" d="M100 11v7M100 182v7M11 100h7M182 100h7M37 37l5 5m116 116 5 5M37 163l5-5m116-116 5-5"/>
+            <circle class="dial-orbit" cx="100" cy="100" r="57"/>
+            <g id="dial-needle"><path class="dial-needle" d="M100 142V43m-10 12 10-12 10 12"/><circle class="dial-end" cx="100" cy="17" r="5"/></g>
+            <circle class="dial-center" cx="100" cy="100" r="4"/>
+          </svg>
+        </div>
+        <p class="dial-hint" id="dial-hint">拖曳指針改變方向</p>
+        <label class="range-label" for="strength"><span>力道</span><span class="range-extents">0 — 2</span></label>
+        <input id="strength" class="range" type="range" min="0" max="2" step="0.05" value="1" aria-label="重力強度">
+        <button class="float-button" id="float" aria-label="失重" aria-pressed="false"><svg><use href="#i-float"/></svg><span class="toggle-track" aria-hidden="true"><span></span></span></button>
+      </aside>
+
+      <div class="transport" role="group" aria-label="沙漏播放控制">
+        <button class="icon-button play-button" id="pause" aria-label="暫停" aria-pressed="false" title="暫停 / 播放（空白鍵）"><svg><use href="#i-pause"/></svg></button>
+        <span class="transport-divider" aria-hidden="true"></span>
+        <button class="transport-button" id="reverse" aria-label="反轉重力" title="反轉重力（R）"><svg><use href="#i-reverse"/></svg></button>
+        <button class="icon-button reset-button" id="reset" aria-label="重置沙漏" title="重置（Home）"><svg><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="quiet-status" aria-live="polite" id="status"></div>
+    </main>
+
+    <footer class="footer"><span class="footer-rule"><span class="live-dot" id="live-dot"></span><span id="flow-state">反向重力</span></span></footer>
+  </div>
+
+  <dialog id="notes-dialog" class="sheet" aria-labelledby="notes-title">
+    <div class="sheet-top"><h2 id="notes-title" class="sr-only">館員</h2><span></span><button class="icon-button" data-close aria-label="關閉說明"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="notes-body">
+      <button class="guide" aria-label="聽館員說下一句"></button>
+      <button class="speech" aria-label="聽館員說下一句"><span aria-live="polite"></span></button>
+    </div>
+  </dialog>
+
+  <dialog id="collection-dialog" class="sheet collection-sheet" aria-labelledby="collection-title">
+    <div class="sheet-top"><h2 id="collection-title">藏品</h2><button class="icon-button" data-close aria-label="關閉藏品"><svg><use href="#i-close"/></svg></button></div>
+    <div class="collection-pages"><span class="book-crease" aria-hidden="true"></span></div>
+    <div class="collection-nav">
+      <button class="icon-button" data-back aria-label="上一頁"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      <output id="collection-page" aria-live="polite"></output>
+      <button class="icon-button" data-forward aria-label="下一頁"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </dialog>
+  <noscript><div class="no-script">請啟用 JavaScript 來操作藏品。</div></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
