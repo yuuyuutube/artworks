@@ -1,5 +1,9 @@
 # artworks
 
+完整藝術原始資產庫。公開網站現統一發布於 [pages/artworks](https://yuuyuutube.github.io/pages/artworks/)，本站舊 Pages 網址不保留、不做轉址。repo 是否改為私密由擁有者自行操作。
+
+發布方式與正式入口見 [ARTWORKS-DEPLOYMENT.md](ARTWORKS-DEPLOYMENT.md)。
+
 以 GLSL shader 與 p5.js 製作的生成藝術作品集，以及介紹這些作品的雜誌頁與線上展間。
 
 作品分為兩輯，每一輯由不同的 AI 創作工具完成；介紹頁面的排版則交由另一個工具製作。
@@ -59,3 +63,11 @@ python3 -m http.server 8000
 ## 製作報告
 
 各資料夾內的 `REPORT.md` 記錄作品清單、創作自述與驗證過程。
+
+## 從 tools 整併的作品
+
+- motion-graphics：兩輯 Motion Studies。
+- motion-graphics-astra：三輯 Motion Studies，保留完整素材、原稿、字型授權與驗收工具。
+- pocket-physics：反重力沙漏、不破的泡泡、四維鏡子與聲音液體。
+
+完整檔案來源與 SHA-256 清單見 ARTWORKS-SOURCE-MIGRATION.json。公開入口在 pages/artworks/ 對應同名目錄。

@@ -29,3 +29,5 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+# Public release generated from complete source
+.pages-release/

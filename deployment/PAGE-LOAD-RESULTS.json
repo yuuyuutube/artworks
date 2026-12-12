@@ -1,0 +1,963 @@
+[
+  {
+    "path": "classroom-toy/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "evolution/avatar-editor.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "evolution/diagnostic.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "evolution/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/collection.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/camera-tilt/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/disc-colour/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/disc-scale/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/membrane-colour/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/membrane-flow/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/shading/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "interval/studies/title/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "magazine/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "magazine2/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/01-typographic-choreography/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/02-geometric-ballet/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/03-living-editorial/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/04-moire-kinetics/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/05-controlled-chaos/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/06-typographic-sculpture/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol01/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/07-liquid-typography/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/08-elastic-letterforms/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/09-paper-engineering/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/10-iridescent-sculpture/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/11-light-through-glass/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/12-time-as-material/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol02/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/13-analog-signal/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/14-impossible-geometry/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/15-halftone-alchemy/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/16-sound-architecture/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/17-chromatic-metamorphosis/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/18-negative-space-theatre/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics-astra/motion-vol03/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/01-typographic-choreography/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/02-geometric-ballet/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/03-living-editorial/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/04-moire-kinetics/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/05-controlled-chaos/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/06-typographic-sculpture/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol01/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/07-liquid-typography/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/08-elastic-letterforms/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/09-paper-engineering/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/10-iridescent-sculpture/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/11-light-through-glass/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/12-time-as-material/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "motion-graphics/motion-vol02/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "orbit/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/a-beat-behind.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/boids-flocking.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/circle-packing.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/chromatic-sediments.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/differential-growth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/contour-topography.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/flow-field.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/generative-typography.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/moving-absence.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/negotiated-territories.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/p5-demo-list.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/recursive-subdivision.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/registration-pending.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/residual-geometry.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/reverse-of-a-plane.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/space-colonization.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/truchet-tiles.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/within-the-same-frame.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos/voronoi-stippling.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/boids-flocking.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/a-beat-behind.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/chromatic-sediments.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/circle-packing.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/contour-topography.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/differential-growth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/flow-field.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/generative-typography.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/moving-absence.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/negotiated-territories.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/p5-demo-list.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/registration-pending.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/recursive-subdivision.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/residual-geometry.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/reverse-of-a-plane.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/truchet-tiles.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/space-colonization.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/voronoi-stippling.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "p5-demos2/within-the-same-frame.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "pocket-physics/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/beat-candy.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/bubble-scale.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/canon-ripples.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/crayon-wave.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/flower-choir.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/hopscotch.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/jelly-face-lab.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/jelly-wave.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/metronome-party.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/pendulum-swing.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/popcorn-rhythm.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/ribbon-dance.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/saw-hills.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/signal-band.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/spring-dancer.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/square-blocks.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/01-wave-relay.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol1/tap-floor.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/02-color-surfers.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/03-elastic-ensemble.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/05-phrase-bows.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/04-occasional-unison.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/06-beat-pages.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/07-wave-dialogue.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/08-late-wave.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/09-rhythm-rosette.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "rhythm/vol2/10-swing-waves.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/cyanotype.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/darkroom-solarize.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/dithering-halftone.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/domain-warp-fbm.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/feedback-trails.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/glass-refraction.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/grain-gradient-mesh.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/liquid-distortion.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/long-exposure.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/noise-dissolve.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/organic-growth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/pixel-sorting.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/raymarching-sdf.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/reaction-diffusion.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/risograph-print.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/shader-demo-list.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/textile-moire.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos/thin-film.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/cyanotype.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/darkroom-solarize.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/dithering-halftone.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/domain-warp-fbm.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/feedback-trails.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/glass-refraction.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/grain-gradient-mesh.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/liquid-distortion.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/long-exposure.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/noise-dissolve.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/organic-growth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/pixel-sorting.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/raymarching-sdf.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/reaction-diffusion.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/risograph-print.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/shader-demo-list.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/textile-moire.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "shader-demos2/thin-film.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/01-resonant-architecture.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/02-chord-loom.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "showroom/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/03-silence-cuts.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/04-sound-fossil.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/05-phase-tides.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/06-breath-portrait.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/07-echo-labyrinth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/08-stored-energy.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test1/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/01-resonant-architecture.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/02-chord-loom.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/03-silence-cuts.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/04-sound-fossil.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/05-phase-tides.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/06-breath-portrait.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/07-echo-labyrinth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/test2/08-stored-energy.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/01-resonant-architecture.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/02-chord-loom.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/03-silence-cuts.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/04-sound-fossil.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/05-phase-tides.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/06-breath-portrait.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/07-echo-labyrinth.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/index.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "sound/vol1/08-stored-energy.html",
+    "status": 200,
+    "errors": []
+  },
+  {
+    "path": "visualizer/index.html",
+    "status": 200,
+    "errors": [],
+    "verifiedAfterPublicTrackFix": true
+  },
+  {
+    "path": "twister-toy/index.html",
+    "status": 200,
+    "errors": []
+  }
+]
