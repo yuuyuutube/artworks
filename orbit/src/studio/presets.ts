@@ -1,3 +1,4 @@
+import { INKS } from '../catalog';
 import { clone, defaultAppearance, defaultCurve, object, type Artwork, type Appearance, type BrushKind, type Curve, type Motion } from './types';
 
 const curve = (kind: Curve['kind'], patch: Partial<Curve> = {}) => ({ ...defaultCurve(kind), ...patch });
@@ -17,7 +18,7 @@ export const GEOMETRIES = [
 ];
 const ink = (name: string, brush: BrushKind, palette: string[], width: number, opacity: number, texture: number, cycles: number, blend: Appearance['blend'] = 'normal') => ({ name, appearance: { ...defaultAppearance(), brush, palette, width, opacity, texture, cycles, blend } });
 export const INK_PRESETS = [
-  ink('Prussian Hairline', 'archival', ['#244f63'], 1.2, .95, .1, 1),
+  ink('Prussian Hairline', 'archival', ['#0078BF'], 1.2, .95, .1, 1),
   ink('Carbon Etching', 'archival', ['#393a37'], .95, .9, .35, 1),
   ink('Vermilion Seal', 'archival', ['#a84334'], 2.2, .9, .6, 1),
   ink('Tide & Clay', 'thread', ['#365a67', '#929886', '#b8674d'], 2.1, .95, .1, 1),
@@ -35,6 +36,7 @@ export const INK_PRESETS = [
   ink('Graphite Dust', 'particle', ['#434e50', '#829392'], 1.4, .9, .22, 1),
   ink('Pollen Archive', 'particle', ['#9b7950', '#b35c3c'], 2.4, .9, .7, 2),
   ink('Mineral Veil', 'particle', ['#557d82', '#aaa58c'], 1.4, .85, 1, 3),
+  ...INKS.slice(4).map(color => ink(color.name, 'archival', [color.color], 1.2, .95, .1, 1)),
 ];
 const motion = (name: string, kind: Motion['kind'], amplitude: number, period: number, phase = 0, echoes = 4) => ({ name, motion: { kind, amplitude, period, phase, echoes } });
 export const MOTIONS = [
@@ -53,7 +55,7 @@ export const TEMPLATES = [
 ];
 export function blank(seed = 107): Artwork {
   return { schemaVersion: 2, id: `work-${seed}`, title: 'Stillwater / 靜水', statement: '一點墨水，在時間裡摺成水紋。', seed,
-    artboard: { width: 1000, height: 1200 }, paper: { kind: 'cotton', color: '#f6f3e9', grain: .24, registration: 1.2, density: .75, light: 135 },
+    artboard: { width: 1000, height: 1200 }, paper: { kind: 'cotton', color: '#fbfaf6', grain: .24, registration: 1.2, density: .75, light: 135 },
     timeline: { time: 0, duration: 24, speed: 1, loop: true }, objects: [object(`curve-${seed}`)] };
 }
 export function template(source: Artwork, index: number): Artwork {
@@ -65,11 +67,11 @@ export function template(source: Artwork, index: number): Artwork {
     [[680, 460, 1.16, 18], [220, 860, .4, -28]], [[500, 570, 1.12, 0], [506, 574, 1.04, 12], [489, 580, .94, -12]],
   ][index];
   art.objects = arrangements.map(([x, y, scale, rotation], i) => ({ ...clone(base), id: `shape-${art.seed}-${i}`, name: `${base.name} ${i + 1}`, transform: { x, y, scale, rotation }, motion: { ...base.motion, phase: i * .5 } }));
-  const label = object(`title-${art.seed}`); label.type = 'text'; label.name = 'Title'; label.text.content = art.title.split(' / ')[0];
+  const label = object(`title-${art.seed}`); label.type = 'text'; label.name = 'Title'; label.text.content = '';
   label.text.font = 'Instrument Serif'; label.text.size = index === 2 ? Math.min(114, 1680 / label.text.content.length) : 48; label.text.align = index === 2 || index === 4 ? 'start' : 'middle';
   label.transform = { x: index === 2 || index === 4 ? 70 : art.artboard.width / 2, y: index === 2 ? 190 : art.artboard.height - 150, scale: 1, rotation: 0 };
   label.appearance.palette = [art.paper.color === '#182329' ? '#e2dfcc' : '#353e3c']; art.objects.push(label);
-  const note = clone(label); note.id = `note-${art.seed}`; note.name = 'Annotation'; note.text = { content: 'ORBIT  /  STUDIES IN GEOMETRY  /  02', font: 'IBM Plex Mono', size: 11, weight: 400, align: label.text.align }; note.transform.y += index === 2 ? 42 : 34; art.objects.push(note);
+  const note = clone(label); note.id = `note-${art.seed}`; note.name = 'Annotation'; note.text = { content: '', font: 'IBM Plex Mono', size: 11, weight: 400, align: label.text.align }; note.transform.y += index === 2 ? 42 : 34; art.objects.push(note);
   return art;
 }
 const collection = [

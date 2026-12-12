@@ -30,7 +30,7 @@ export type Artwork = {
 };
 export const clone = <T>(value: T): T => structuredClone(value);
 export const defaultCurve = (kind: CurveKind = 'hypo'): Curve => ({ kind, R: 120, r: 52, d: 44, k: 5, phase: 0, direction: 1, turns: 12, terms: [{ amplitude: 1, frequency: 1, phase: 0 }, { amplitude: .38, frequency: -5, phase: .3 }, { amplitude: .16, frequency: 11, phase: 0 }] });
-export const defaultAppearance = (): Appearance => ({ brush: 'archival', palette: ['#244f63', '#a95645', '#a68d58'], width: .8, opacity: 1, blend: 'normal', texture: .35, cycles: 1, seed: 17 });
+export const defaultAppearance = (): Appearance => ({ brush: 'archival', palette: ['#0078BF', '#FF48B0', '#FFE800'], width: .8, opacity: 1, blend: 'normal', texture: .35, cycles: 1, seed: 17 });
 export const defaultMotion = (): Motion => ({ kind: 'still', amplitude: .18, period: 12, phase: 0, echoes: 4 });
 export function object(id: string, geometry = defaultCurve()): ArtObject {
   return { id, name: 'Untitled orbit', type: 'curve', visible: true, locked: false, geometry,

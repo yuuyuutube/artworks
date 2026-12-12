@@ -53,7 +53,7 @@ export class Renderer {
     this.signature = signature;
     const gear = GEARS.find(g => g.teeth === m.tool.gear)!;
     const id = this.svg.id, ink = look?.ink ?? INKS[m.tool.ink].color;
-    this.svg.innerHTML = `<g transform="translate(380 380)"><g class="fixed-ring">${ringMarkup(m.geometry, id)}</g><g class="moving-gear" id="${look ? id + '-gear' : 'moving-gear'}">${gearMarkup(gear.teeth, look?.gear ?? gear.color, id, !look, m.tool.hole)}</g><g class="pen-marker" id="${look ? id + '-pen' : 'pen-marker'}" pointer-events="none"><circle r="5" fill="${ink}" stroke="#fffdf5" stroke-width="2"/><circle r="11" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1"/></g></g>`;
+    this.svg.innerHTML = `<g transform="translate(380 380)"><g class="fixed-ring">${ringMarkup(m.geometry)}</g><g class="moving-gear" id="${look ? id + '-gear' : 'moving-gear'}">${gearMarkup(gear.teeth, look?.gear ?? gear.color, id, !look, m.tool.hole)}</g><g class="pen-marker" id="${look ? id + '-pen' : 'pen-marker'}" pointer-events="none"><circle r="5" fill="${ink}" stroke="#fffdf5" stroke-width="2"/><circle r="11" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1"/></g></g>`;
   }
   position(): void {
     const m = this.model, p = gearPosition(m.geometry, m.t), pen = penPosition(m.geometry, m.t);

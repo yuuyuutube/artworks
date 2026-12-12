@@ -1,3 +1,5 @@
+import { confirmPaper } from '../controls';
+import { companion, icon } from '../art';
 import './studio.css';
 import type { Stroke } from '../state';
 import { download } from '../export';
@@ -43,7 +45,7 @@ export class Studio {
     }
   }
   private error(error: unknown): void { this.status(error instanceof Error ? error.message : '操作未完成；請再試一次。'); }
-  private commit(change: (a: Artwork) => void, message = '已更新作品，可隨時復原。'): void {
+  private commit(change: (a: Artwork) => void, message = '收到了！隨時可以復原喔。'): void {
     this.pause(); try { this.history.commit(change); this.refresh(); this.status(message); } catch (error) { this.error(error); this.refresh(); }
   }
   private edit(change: (o: ArtObject) => void): void {
@@ -90,7 +92,24 @@ export class Studio {
   }
   private gallery(): void {
     const collection = this.lab === 'home' ? ARTWORKS : this.lab === 'discover' ? this.candidates : [];
-    this.$('#s-gallery').innerHTML = collection.length ? `<div class="s-gallery-heading"><h2>${this.lab === 'home' ? 'Studies, not solutions.' : 'Choose a possibility.'}</h2><span class="s-kicker">${collection.length} ${this.lab === 'home' ? 'CURATED ARTWORKS' : 'SEEDED VARIATIONS'}</span></div><div class="s-artworks">${collection.map((a, i) => `<article><button class="s-thumbnail" data-preview="${i}" aria-label="預覽 ${escapeXML(a.title)}">${renderSVG(a, { quick: true })}</button><div class="s-work-label"><span>${String(i + 1).padStart(2, '0')}</span><div><h3>${escapeXML(a.title)}</h3><p>${escapeXML(a.statement)}</p></div><button data-apply="${i}" aria-label="開啟編輯 ${escapeXML(a.title)}">↗</button></div></article>`).join('')}</div>` : '';
+    this.$('#s-gallery').innerHTML = collection.length ? `<div class="s-artworks">${collection.map((a, i) => `<article><button class="s-thumbnail" data-preview="${i}" aria-label="預覽 ${escapeXML(a.title)}">${renderSVG(a, { quick: true })}</button><div class="s-work-label"><span>${String(i + 1).padStart(2, '0')}</span><div><h3>${escapeXML(a.title)}</h3><p>${escapeXML(a.statement)}</p></div><button data-apply="${i}" aria-label="開啟編輯 ${escapeXML(a.title)}">${icon('pen')}</button></div></article>`).join('')}</div>` : '';
+    const gallery = this.$('#s-gallery'), articles = [...gallery.querySelectorAll<HTMLElement>('article')];
+    if (articles.length) {
+      let page = 0; const pages = Math.ceil(articles.length / 2);
+      const nav = document.createElement('nav'); nav.className = 's-book-nav'; nav.setAttribute('aria-label', '選集翻頁');
+      const prev = document.createElement('button'), next = document.createElement('button'), count = document.createElement('span');
+      prev.className = next.className = 'icon-button'; prev.innerHTML = icon('back'); next.innerHTML = icon('next');
+      prev.setAttribute('aria-label', '上一頁'); next.setAttribute('aria-label', '下一頁'); count.setAttribute('aria-live', 'polite');
+      nav.append(prev, count, next); gallery.append(nav); gallery.tabIndex = 0;
+      const turn = (value: number) => { page = Math.max(0, Math.min(pages - 1, value)); articles.forEach((a, i) => { a.hidden = Math.floor(i / 2) !== page; }); count.textContent = `${page + 1} / ${pages}`; prev.disabled = page === 0; next.disabled = page === pages - 1; };
+      prev.onclick = () => turn(page - 1); next.onclick = () => turn(page + 1);
+      gallery.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); turn(page + (e.key === 'ArrowRight' ? 1 : -1)); } };
+      let start: { x: number; y: number } | null = null, swiped = false;
+      gallery.onpointerdown = e => { swiped = false; start = { x: e.clientX, y: e.clientY }; };
+      gallery.onpointerup = e => { if (start && Math.abs(e.clientX - start.x) > 50 && Math.abs(e.clientY - start.y) < 40) { swiped = true; turn(page + (e.clientX < start.x ? 1 : -1)); } start = null; };
+      gallery.onpointercancel = () => { start = null; }; gallery.onclick = e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } }; turn(0);
+    }
+
   }
   private dialog(title: string, content: string): void {
     this.pause(); this.$('#s-dialog-title').textContent = title; this.$('#s-dialog-content').innerHTML = content;
@@ -98,15 +117,15 @@ export class Studio {
   }
   private library(): void {
     try {
-      const saved = readLibrary(); this.dialog('Your collection.', `<p>本機收藏 · 最多 20 件。重要作品請另外匯出 JSON 備份。</p><div class="s-actions">${button('import', '匯入 Project JSON')}${button('json', '匯出目前 JSON')}</div>${saved.length ? saved.map(a => `<div class="s-saved"><input aria-label="收藏名稱" data-saved-name="${escapeXML(a.id)}" value="${escapeXML(a.title)}" maxlength="120"/><div>${['open', 'rename', 'copy', 'remove'].map((action, i) => button(`saved-${action}:${a.id}`, ['開啟', '重新命名', '複製', '刪除'][i])).join('')}</div></div>`).join('') : '<p>還沒有收藏。按「保存作品」收下第一件。</p>'}`);
+      const saved = readLibrary(); this.dialog('我的收藏', `${companion('s-library-tip', '收在這個瀏覽器裡，最多二十件喔。')}<div class="s-actions">${button('import', '匯入 Project JSON')}${button('json', '匯出目前 JSON')}</div>${saved.length ? saved.map(a => `<div class="s-saved"><input aria-label="收藏名稱" data-saved-name="${escapeXML(a.id)}" value="${escapeXML(a.title)}" maxlength="120"/><div>${['open', 'rename', 'copy', 'remove'].map((action, i) => button(`saved-${action}:${a.id}`, ['開啟', '重新命名', '複製', '刪除'][i])).join('')}</div></div>`).join('') : companion('s-library-empty', '架子還空著，收一朵花進來吧～')}`);
     } catch (error) { this.error(error); }
   }
-  private pause(): void { cancelAnimationFrame(this.frame); this.frame = 0; this.playing = false; if (this.$('#s-play')) this.$('#s-play').textContent = '▶ 播放'; }
+  private pause(): void { cancelAnimationFrame(this.frame); this.frame = 0; this.playing = false; if (this.$('#s-play')) this.$('#s-play').innerHTML = icon('play'); this.$('#s-play')?.setAttribute('aria-label', '播放'); }
   private play(): void {
     if (this.playing) { this.pause(); this.paint(); return; }
     if (!this.art.objects.some(o => o.visible && o.motion.kind !== 'still' && o.type !== 'text')) { this.status('先到 Motion 選擇動態配方，再播放這件作品。'); return; }
     if (this.art.timeline.time >= this.art.timeline.duration) this.art.timeline.time = 0;
-    this.playing = true; this.$('#s-play').textContent = 'Ⅱ 暫停'; const start = performance.now(), time = this.art.timeline.time;
+    this.playing = true; this.$('#s-play').innerHTML = icon('pause'); this.$('#s-play').setAttribute('aria-label', '暫停'); const start = performance.now(), time = this.art.timeline.time;
     this.frameBudget = 1000 / 30;
     const tick = (now: number) => {
       if (!this.playing || !this.active) return;
@@ -227,24 +246,24 @@ export class Studio {
     });
     else if (type === 'play') this.play();
     else if (type === 'restart') { this.pause(); this.art.timeline.time = 0; this.paint(); }
-    else if (type === 'variations' || type === 'mutate-current') { if (type === 'mutate-current') this.mutationSource = clone(this.art); this.candidates = variations(this.mutationSource, this.seed, this.strength); this.gallery(); this.status('六個變體已生成；點縮圖放大，或點箭頭開啟編輯。'); }
+    else if (type === 'variations' || type === 'mutate-current') { if (type === 'mutate-current') this.mutationSource = clone(this.art); this.candidates = variations(this.mutationSource, this.seed, this.strength); this.gallery(); this.status('六種新花樣，排好隊等你啦！'); }
     else if (type === 'surprise') { this.seed = (this.seed + 997) >>> 0; this.replace(surprise(this.seed)); this.mutationSource = clone(this.art); this.candidates = variations(this.art, this.seed, this.strength); this.gallery(); }
     else if (type === 'original') { this.replace(this.original); this.mutationSource = clone(this.original); }
     else if (type === 'apply-preview' && this.preview) { this.replace(this.preview); this.$<HTMLDialogElement>('#s-dialog').close(); }
     else if (type === 'save') {
       const list = readLibrary(), next = clone(this.art), index = list.findIndex(a => a.id === next.id); if (index < 0) list.unshift(next); else list[index] = next;
-      writeLibrary(list); this.status('作品已保存在這個瀏覽器。建議再匯出 JSON 備份。');
+      writeLibrary(list); this.status('幫你收好了！下載也能帶走喔。');
     } else if (type === 'library') this.library();
     else if (type.startsWith('saved-')) {
       const list = readLibrary(), i = list.findIndex(a => a.id === value); if (i < 0) return;
       if (type === 'saved-open') { this.replace(list[i]); this.$<HTMLDialogElement>('#s-dialog').close(); return; }
       if (type === 'saved-rename') list[i].title = [...this.root.querySelectorAll<HTMLInputElement>('[data-saved-name]')].find(input => input.dataset.savedName === value)!.value;
       if (type === 'saved-copy') { const copy = clone(list[i]); copy.id = crypto.randomUUID(); copy.title = copy.title.slice(0, 110) + ' copy'; list.push(copy); }
-      if (type === 'saved-remove') { if (!confirm('刪除此本機收藏？目前工作紙不受影響。')) return; list.splice(i, 1); }
+      if (type === 'saved-remove') { if (!await confirmPaper('刪除這件收藏？')) return; list.splice(i, 1); }
       writeLibrary(list); this.library();
     } else if (type === 'import') this.$<HTMLInputElement>('#s-file').click();
     else if (type === 'json') download(new Blob([serialize(this.art)], { type: 'application/json' }), 'json');
-    else if (type === 'export') this.dialog('Take a piece of the atelier.', `<p>PNG 保留目前畫面與材質。SVG 保留向量幾何、程序化纖維、套印與嵌入的西文字體；不同設計軟體可能有混色差異。中文字體依開啟裝置而定。</p><label><input id="s-export-paper" type="checkbox" checked/>包含紙張背景</label><label class="s-field"><span>PNG 匯出倍率</span><select id="s-export-scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></label><p class="s-small">畫布 ${this.art.artboard.width} × ${this.art.artboard.height}。上限為長邊 4800px；尺寸為像素，印刷時請自行設定 DPI。時間點 ${this.art.timeline.time.toFixed(2)} 秒。</p><div class="s-actions">${button('png', '下載 PNG', 'class="s-primary"')}${button('svg', '下載 SVG')}${button('json', 'Project JSON')}</div>`);
+    else if (type === 'export') this.dialog('帶走這張畫', `${companion('s-export-tip', '紙色留不留，都可以帶走喔～')}<label><input id="s-export-paper" type="checkbox" checked/>保留紙色</label><label class="s-field"><span>圖片倍率</span><select id="s-export-scale" aria-label="圖片倍率"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></label><div class="s-actions">${button('png', 'PNG')}${button('svg', 'SVG')}${button('json', 'JSON 編輯檔')}</div>`);
     else if (type === 'png' || type === 'svg') {
       const controls = [...this.$('#s-dialog-content').querySelectorAll<HTMLButtonElement>('button')]; controls.forEach(b => b.disabled = true);
       try {

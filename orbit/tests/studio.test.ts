@@ -44,10 +44,10 @@ test('invalid and extreme geometry is rejected before allocation', () => {
   assert.ok(sample({ ...defaultCurve('epi'), R: 240, r: 2, d: 240 }).length <= 18001);
 });
 test('all artwork, geometry, ink, motion and six composition presets validate', () => {
-  assert.equal(ARTWORKS.length, 18); assert.equal(GEOMETRIES.length, 12); assert.equal(INK_PRESETS.length, 18); assert.equal(MOTIONS.length, 8);
+  assert.equal(ARTWORKS.length, 18); assert.equal(GEOMETRIES.length, 12); assert.equal(INK_PRESETS.length, 22); assert.equal(MOTIONS.length, 8);
   ARTWORKS.forEach(validateArtwork); INK_PRESETS.forEach(p => validateAppearance(p.appearance));
   for (let i = 0; i < 6; i++) validateArtwork(template(ARTWORKS[0], i));
-  assert.equal(new Set(INK_PRESETS.map(p => JSON.stringify(p.appearance))).size, 18);
+  assert.equal(new Set(INK_PRESETS.map(p => JSON.stringify(p.appearance))).size, INK_PRESETS.length);
 });
 test('materials are deterministic, finite, use distinct renderers and reject bad parameters', () => {
   const p = sample(GEOMETRIES[1].geometry, 'preview');

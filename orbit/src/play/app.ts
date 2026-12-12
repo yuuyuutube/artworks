@@ -1,3 +1,5 @@
+import { companion, icon } from '../art';
+import { copy } from '../copy';
 import './play.css';
 import { Renderer } from '../renderer';
 import { angleDelta } from '../geometry';
@@ -24,18 +26,12 @@ export class Play {
   constructor(private root: HTMLElement, private back: () => void) {
     root.className = 'play-mode';
     root.tabIndex = -1;
-    root.innerHTML = `<header class="p-header"><a class="p-brand" href="#" aria-label="返回經典模式">ORBIT<span>THE PLAY ROOM</span></a><span class="p-edition">A LITTLE TURN. A LITTLE WONDER.</span><button id="p-back">經典模式 <span aria-hidden="true">↗</span></button></header>
-      <section class="p-workspace" aria-label="簡易遊玩模式">
-        <div class="p-intro"><span class="p-eyebrow">NO SETTINGS. JUST CURIOSITY.</span><h1>Just turn<br>&amp; <em>draw.</em><span class="p-punctuation" aria-hidden="true">✳</span></h1><p>一圈又一圈，<br>讓驚喜留在紙上。</p><div class="p-swatch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span class="p-side-note">YOUR HANDS. ENDLESS POSSIBILITIES.</span></div>
-        <div class="p-table"><div class="p-paper-meta"><span id="p-paper-name"></span><span>ONE OF A KIND / <b id="p-count">00</b></span></div>
-          <div id="p-paper"><span class="p-corner p-tl" aria-hidden="true">+</span><span class="p-corner p-br" aria-hidden="true">+</span><span class="p-paper-caption">ORBIT · A PAPER FULL OF POSSIBILITIES</span>
-            <canvas id="p-done" aria-hidden="true"></canvas><canvas id="p-active" aria-hidden="true"></canvas><svg id="p-mechanism" viewBox="0 0 760 760" tabindex="0" role="application" aria-label="轉圈繪圖。拖曳紙面，或使用左右方向鍵；空白鍵自動旋轉。"></svg>
-            <div class="p-completion" aria-hidden="true">完成啦！<small>ONE MORE LITTLE WONDER.</small></div><span class="p-paper-signature">a study in play.</span>
-          </div>
-          <div class="p-feedback"><span id="p-status" role="status" aria-live="polite">轉轉看！</span><button id="p-auto" aria-pressed="false">幫我轉 <span aria-hidden="true">↻</span></button></div>
-          <div class="p-actions"><button id="p-next"><span class="p-action-symbol" aria-hidden="true">↻</span><span>換一組<small>A NEW SURPRISE</small></span></button><button id="p-new"><span class="p-action-symbol" aria-hidden="true">▱</span><span>換張紙<small>A FRESH START</small></span></button></div>
-        </div>
-      </section><footer class="p-footer"><span id="p-storage-note">JUST TURN &amp; DRAW.</span><div><button id="p-restore" disabled>找回上一張紙 ↶</button><button id="p-save" disabled>留下這張畫 ↓</button></div></footer>`;
+    root.innerHTML = `<header class="p-header"><a class="p-brand sr-only" href="#" aria-label="返回萬花尺">返回</a><button id="p-back" class="icon-button" aria-label="返回萬花尺">${icon('back')}</button></header>
+      <section class="p-workspace" aria-label="簡易遊玩模式"><h1 class="sr-only">簡易萬花尺</h1><div class="p-table"><div class="p-paper-meta" hidden><span id="p-paper-name"></span><b id="p-count">00</b></div>
+          <div id="p-paper"><canvas id="p-done" aria-hidden="true"></canvas><canvas id="p-active" aria-hidden="true"></canvas><svg id="p-mechanism" viewBox="0 0 760 760" tabindex="0" role="group" aria-label="拖曳紙面轉圈繪圖，也能用左右方向鍵與空白鍵"></svg></div>
+          <div class="p-feedback">${companion('p-status', copy.play)}</div>
+          <div class="p-actions"><button id="p-next" class="icon-button" aria-label="換一組齒輪">${icon('random')}</button><button id="p-auto" class="draw-button" aria-pressed="false">${icon('play')}<span>幫我轉</span></button><button id="p-new" class="icon-button" aria-label="換張紙">${icon('paper')}</button></div>
+        </div></section><footer class="p-footer"><span id="p-storage-note" class="sr-only"></span><div><button id="p-restore" class="icon-button" aria-label="找回上一張紙" disabled>${icon('undo')}</button><button id="p-save" class="icon-button" aria-label="下載這張畫" disabled>${icon('export')}</button></div></footer>`;
     this.svg = this.$('#p-mechanism'); this.saveButton = this.$('#p-save');
     this.renderer = new Renderer(this.$('#p-done'), this.$('#p-active'), this.svg, this.model.drawing, () => ({ ink: PLAY_INKS[this.model.choice.ink], gear: GEAR_MATERIALS[this.model.choice.material] }));
     this.$('#p-next').addEventListener('click', () => this.next());
@@ -100,9 +96,9 @@ export class Play {
   }
   private setPhase(phase: PlayPhase): void {
     this.phase = phase; this.root.dataset.phase = phase;
-    this.$('#p-status').textContent = phase === 'completed' ? '完成啦！再畫一朵。' : phase === 'drawing' ? '慢慢轉，花正在綻放。' : phase === 'changingPaper' ? '一張新的可能。' : phase === 'transitioning' ? '新的驚喜，就位。' : phase === 'paused' ? '停一下也沒關係，接著轉。' : '轉轉看！沿著紙面畫圈。';
+    this.$('#p-status').textContent = phase === 'completed' ? '完成啦！再畫一朵。' : phase === 'drawing' ? '慢慢轉，花正在綻放。' : phase === 'changingPaper' ? '一張新的可能。' : phase === 'transitioning' ? '新的驚喜，就位。' : phase === 'paused' ? '我幫你顧著，隨時接著轉～' : '在紙上轉一圈，花就長出來啦！';
     this.$('#p-auto').setAttribute('aria-pressed', String(this.model.drawing.running));
-    this.$('#p-auto').innerHTML = this.model.drawing.running ? '停一下 <span aria-hidden="true">Ⅱ</span>' : '幫我轉 <span aria-hidden="true">↻</span>';
+    this.$('#p-auto').innerHTML = `${icon(this.model.drawing.running ? 'pause' : 'play')}<span>${this.model.drawing.running ? '停一下' : '幫我轉'}</span>`;
     for (const id of ['p-next', 'p-new', 'p-auto']) this.$<HTMLButtonElement>(`#${id}`).disabled = phase === 'changingPaper';
     this.$<HTMLButtonElement>('#p-restore').disabled = !this.previous;
     this.saveButton.disabled = !this.model.drawing.hasInk;

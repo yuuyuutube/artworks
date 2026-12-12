@@ -37,12 +37,13 @@ try {
   assert.match(await page.title(), /ORBIT/);
   await page.locator('#paper').waitFor({ state: 'visible' });
   await page.evaluate(() => document.fonts.ready);
-  assert.ok(await page.evaluate(() => Array.from(document.fonts).some(font => font.status === 'loaded')), 'Bundled fonts load');
+  assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).fontFamily.includes('Helvetica')), true, 'System font stack is used');
   assert.ok(await page.locator('#completed-canvas').evaluate(canvas => {
     const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     return data.some((value, index) => index % 4 === 3 && value > 0);
   }), 'Opening artwork is painted');
-  await page.locator('#speed').selectOption('20');
+  await page.locator('.speed-label .select-trigger').click();
+  await page.keyboard.press('End'); await page.keyboard.press('Enter');
   await page.locator('#draw-button').click();
   await page.waitForFunction(() => document.querySelector('.progress-track').getAttribute('aria-valuenow') !== '0');
   await page.locator('#draw-button').click();
@@ -50,7 +51,7 @@ try {
 
   await page.locator('#focus-toggle').click();
   assert.match(await page.locator('.atelier').getAttribute('class'), /is-focused/);
-  assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).position), 'fixed');
+  assert.equal(await page.locator('.atelier').evaluate(el => getComputedStyle(el).position), 'fixed');
   await page.locator('#focus-toggle').click();
   await page.locator('#enter-studio').click();
   await page.locator('#s-art svg').waitFor({ state: 'visible' });

@@ -83,8 +83,8 @@ test('all instrument controls, stop, hidden tools, and dialogs', async ({ page }
   await expect(page.locator('#progress-text')).not.toHaveText('00%');
   await page.locator('#stop-button').click(); await expect(page.locator('#progress-text')).toHaveText('00%');
   await page.locator('#tools-toggle').click(); await expect(page.locator('#mechanism')).toHaveAttribute('aria-hidden', 'true');
-  await page.locator('#about-button').click(); await expect(page.locator('#about-dialog')).toBeVisible();
-  await page.keyboard.press('Escape'); await expect(page.locator('#about-dialog')).not.toBeVisible();
+  await page.locator('#about-button').click(); await expect(page.locator('.ui-tour')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(page.locator('.ui-tour')).not.toBeVisible();
 });
 test('PNG has 3200px output and SVG contains vector paths without tools', async ({ page }) => {
   await page.locator('#mechanism').focus(); await page.keyboard.press('Shift+ArrowRight');

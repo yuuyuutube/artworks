@@ -1,3 +1,4 @@
+import { icon } from './art';
 import type { Stroke } from './state';
 import type { Studio } from './studio/app';
 import type { Play } from './play/app';
@@ -5,10 +6,10 @@ import type { Play } from './play/app';
 export function mountModes(pauseClassic: () => void, strokes: () => Stroke[]): void {
   const classic = document.querySelector<HTMLElement>('#app')!;
   const studioRoot = document.createElement('div'); studioRoot.id = 'studio-root'; studioRoot.hidden = true; document.body.append(studioRoot);
-  const button = document.createElement('button'); button.id = 'enter-studio'; button.className = 'text-button'; button.textContent = 'Studio ↗';
-  classic.querySelector('.masthead')!.insertBefore(button, classic.querySelector('#about-button'));
-  const transfer = document.createElement('button'); transfer.id = 'classic-to-studio'; transfer.className = 'text-button'; transfer.textContent = '帶入 Studio ↗';
-  classic.querySelector('.colophon')!.append(transfer);
+  const button = document.createElement('button'); button.id = 'enter-studio'; button.className = 'icon-button'; button.innerHTML = icon('layers'); button.setAttribute('aria-label', '進階工作室'); button.title = '進階工作室';
+  classic.querySelector('.mode-tabs')!.append(button);
+  const transfer = document.createElement('button'); transfer.id = 'classic-to-studio'; transfer.className = 'icon-button'; transfer.innerHTML = icon('pen'); transfer.setAttribute('aria-label', '帶入進階工作室'); transfer.title = '帶入進階工作室';
+  classic.querySelector('.mode-tabs')!.append(transfer);
   let studio: Studio | undefined, loading = false; let scroll = 0;
   const back = () => { studioRoot.hidden = true; classic.hidden = false; window.scrollTo({ top: scroll, behavior: 'instant' }); button.focus({ preventScroll: true }); };
   async function open(importStrokes: boolean) {

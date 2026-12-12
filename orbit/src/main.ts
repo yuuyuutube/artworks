@@ -1,5 +1,9 @@
 import './style.css';
 import './view.css';
+import { icon } from './art';
+import { initControls } from './controls';
+import { mountTour } from './tour';
+import { mountNativeShare } from './share';
 import { layout } from './ui';
 import { Atelier } from './state';
 import { Renderer } from './renderer';
@@ -28,8 +32,9 @@ function update(): void {
   $('#paper').classList.toggle('fast-drawing', model.running && model.speed >= 10);
   const progress = Math.round(model.progress * 100);
   $('#play-label').textContent = model.running ? '暫停一下' : model.active ? '繼續繪製' : '開始繪製';
-  $('#play-icon').textContent = model.running ? 'Ⅱ' : '▶';
-  $('#quick-draw').textContent = model.running ? '暫停 Ⅱ' : model.active ? '繼續繪製 ↗' : '開始繪製 ↗';
+  $('#play-icon').innerHTML = icon(model.running ? 'pause' : 'play');
+  $('#quick-draw').innerHTML = icon(model.running ? 'pause' : 'play');
+  $('#quick-draw').setAttribute('aria-label', model.running ? '暫停繪製' : '開始繪製');
   $('#draw-button').setAttribute('aria-label', model.running ? '暫停繪製' : model.active ? '繼續繪製' : '開始繪製');
   $('#status-text').textContent = model.running ? 'DRAWING IN PROGRESS' : model.progress >= 1 ? 'A LITTLE ORBIT, COMPLETE' : model.active ? 'TAKE YOUR TIME · PAUSED' : 'READY WHEN YOU ARE';
   $('#progress-fill').style.width = `${progress}%`;
@@ -55,15 +60,15 @@ function advance(delta: number): void {
   const segment = model.advance(delta);
   if (segment) renderer.segment(segment.stroke, segment.from, segment.to);
   if (model.progress >= 1) {
-    announce('一圈又一圈，一朵花完成了。換個墨色，再疊一筆。');
-    $('#drawing-hint').textContent = '這朵花完成了。換個齒輪或墨色，繼續疊圖。';
+    announce('花開啦！再疊一種墨色吧～');
+    $('#drawing-hint').textContent = '花開啦！再疊一種墨色吧～';
   }
   update();
 }
 function play(): void {
   if (model.running) { pause(); announce('已暫停。美好的事，可以慢慢來。'); return; }
   model.mode = 'auto'; model.begin(); model.running = true;
-  $('#drawing-hint').textContent = model.speed >= 10 ? '高速繪圖中，暫時收起滾動齒輪，專心看花綻放。' : '沿著齒圈慢慢滾動，每一筆都來自同一個軌跡。';
+  $('#drawing-hint').textContent = model.speed >= 10 ? '齒輪跑太快，先躲起來啦！' : '慢慢轉，花正在長大喔。';
   let last = performance.now();
   const tick = (now: number) => {
     if (!model.running) return;
@@ -76,7 +81,7 @@ function play(): void {
 }
 function changed(patch: Parameters<Atelier['select']>[0], message: string): void {
   pause(); dragging = null; model.select(patch); renderer.redraw(); update(); announce(message);
-  $('#drawing-hint').textContent = '按下開始，或直接在紙面拖曳。上一筆已保留。';
+  $('#drawing-hint').textContent = '按播放，或在紙上轉圈圈～';
 }
 $('#draw-button').addEventListener('click', play);
 $('#quick-draw').addEventListener('click', play);
@@ -87,7 +92,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-hole-choice]').forEach(b => 
 document.querySelectorAll<HTMLButtonElement>('[data-ink]').forEach(b => instrumentButton(b, () => changed({ ink: Number(b.dataset.ink) }, `換上${INKS[Number(b.dataset.ink)].name}。`)));
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b => b.addEventListener('click', () => {
   pause(); model.mode = b.dataset.mode as 'manual' | 'auto'; update();
-  $('#drawing-hint').textContent = model.mode === 'manual' ? '沿著紙面轉圈拖曳；也可聚焦紙面，用 ← → 轉動。' : '按下開始，接續目前的軌跡。';
+  $('#drawing-hint').textContent = model.mode === 'manual' ? '在紙上轉圈，方向鍵也行喔。' : '按播放，我幫你接著轉～';
   announce(model.mode === 'manual' ? '手動模式。拖曳或使用左右方向鍵轉動。' : '自動模式。按開始即可接續。');
 }));
 $('#speed').addEventListener('change', e => {
@@ -102,13 +107,14 @@ $('#clear').addEventListener('click', openClear); $('#new-paper').addEventListen
 $('#cancel-clear').addEventListener('click', () => $<HTMLDialogElement>('#clear-dialog').close());
 $('#confirm-clear').addEventListener('click', () => {
   model.clear(); renderer.redraw(); update(); $<HTMLDialogElement>('#clear-dialog').close();
-  $('#drawing-hint').textContent = '空白是一個好的開始。選個墨色，畫下第一圈。'; announce('一張新紙，準備好了。');
+  $('#drawing-hint').textContent = '新紙到了！墨水也準備好啦。'; announce('一張新紙，準備好了。');
 });
-$('#about-button').addEventListener('click', () => { pause(); $<HTMLDialogElement>('#about-dialog').showModal(); });
+mountTour($('#about-button'), pause);
 $('#tools-toggle').addEventListener('click', () => {
   const hidden = $('#paper').classList.toggle('tools-hidden');
   $('#tools-toggle').setAttribute('aria-pressed', String(!hidden));
-  $('#tools-toggle').innerHTML = `${hidden ? '顯示齒輪' : '隱藏齒輪'} <span aria-hidden="true">◌</span>`;
+  $('#tools-toggle').innerHTML = icon('eye');
+  $('#tools-toggle').setAttribute('aria-label', hidden ? '顯示齒輪' : '隱藏齒輪');
   mechanism.setAttribute('tabindex', hidden ? '-1' : '0');
   mechanism.setAttribute('aria-hidden', String(hidden));
 });
@@ -151,7 +157,10 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { dragging = null; pause(); } });
 window.addEventListener('blur', () => { dragging = null; pause(); });
-$('#export-button').addEventListener('click', () => { pause(); $<HTMLDialogElement>('#export-dialog').showModal(); });
+const exportDialog = $<HTMLDialogElement>('#export-dialog');
+const prepareShare = mountNativeShare($('#share-artwork'), exportDialog, () => createPNG(structuredClone(model.all), $<HTMLInputElement>('#include-paper').checked), announce);
+$('#export-button').addEventListener('click', () => { pause(); exportDialog.showModal(); prepareShare(); });
+$('#include-paper').addEventListener('change', prepareShare);
 for (const format of ['png', 'svg'] as const) {
   $(`#save-${format}`).addEventListener('click', async () => {
     const buttons = [$<HTMLButtonElement>('#save-png'), $<HTMLButtonElement>('#save-svg')];
@@ -165,4 +174,5 @@ for (const format of ['png', 'svg'] as const) {
   });
 }
 update();
+initControls();
 mountModes(() => { pause(); dragging = null; focusView.exit(); }, () => structuredClone(model.all));

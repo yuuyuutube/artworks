@@ -1,7 +1,7 @@
 {
   "config": {
-    "configFile": "E:\\projects\\artworks\\orbit\\playwright.config.ts",
-    "rootDir": "E:/projects/artworks/orbit/tests/browser",
+    "configFile": "/Users/yoyohuang/dev/yuuyuutube/artworks/orbit/playwright.config.ts",
+    "rootDir": "/Users/yoyohuang/dev/yuuyuutube/artworks/orbit/tests/browser",
     "forbidOnly": false,
     "fullyParallel": false,
     "globalSetup": null,
@@ -33,7 +33,7 @@
     "quiet": false,
     "projects": [
       {
-        "outputDir": "E:/projects/artworks/orbit/test-results",
+        "outputDir": "/Users/yoyohuang/dev/yuuyuutube/artworks/orbit/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -41,7 +41,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "E:/projects/artworks/orbit/tests/browser",
+        "testDir": "/Users/yoyohuang/dev/yuuyuutube/artworks/orbit/tests/browser",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -58,13 +58,13 @@
   },
   "suites": [
     {
-      "title": "atelier.spec.ts",
-      "file": "atelier.spec.ts",
+      "title": "redesign.spec.ts",
+      "file": "redesign.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "six viewport layouts and initial composition have no overflow",
+          "title": "paper interface and end-to-end controls at 1280px",
           "ok": true,
           "tags": [],
           "tests": [
@@ -79,12 +79,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3224,
+                  "duration": 2265,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:05.657Z",
+                  "startTime": "2026-12-12T11:25:32.786Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -92,13 +92,13 @@
               "status": "expected"
             }
           ],
-          "id": "5e45d29c3e3e9c7583ac-8462caad980d4eda79f3",
-          "file": "atelier.spec.ts",
-          "line": 13,
-          "column": 1
+          "id": "8c55c0801a27607fa79e-70d51d1932b4e6884779",
+          "file": "redesign.spec.ts",
+          "line": 10,
+          "column": 3
         },
         {
-          "title": "auto draw pause resume speed completion and layered artwork",
+          "title": "paper interface and end-to-end controls at 375px",
           "ok": true,
           "tags": [],
           "tests": [
@@ -113,12 +113,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 22198,
+                  "duration": 2065,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:08.980Z",
+                  "startTime": "2026-12-12T11:25:35.239Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -126,13 +126,13 @@
               "status": "expected"
             }
           ],
-          "id": "5e45d29c3e3e9c7583ac-b50530d5df91de8bcf33",
-          "file": "atelier.spec.ts",
-          "line": 31,
-          "column": 1
+          "id": "8c55c0801a27607fa79e-627874e80cc95aa1fb99",
+          "file": "redesign.spec.ts",
+          "line": 10,
+          "column": 3
         },
         {
-          "title": "manual drag forward/reverse and switching to auto retains position",
+          "title": "touch drawing, PNG export, custom confirmation and small-screen fit",
           "ok": true,
           "tags": [],
           "tests": [
@@ -147,12 +147,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1814,
+                  "duration": 1972,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:31.196Z",
+                  "startTime": "2026-12-12T11:25:37.307Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -160,225 +160,21 @@
               "status": "expected"
             }
           ],
-          "id": "5e45d29c3e3e9c7583ac-d018ee21b0e8f28ebae6",
-          "file": "atelier.spec.ts",
-          "line": 72,
-          "column": 1
-        },
-        {
-          "title": "unfinished undo redo, keyboard, new branch, clear confirmation",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1220,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:33.020Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-be913218aa0d4fa1bb75",
-          "file": "atelier.spec.ts",
-          "line": 94,
-          "column": 1
-        },
-        {
-          "title": "all instrument controls, stop, hidden tools, and dialogs",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1912,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:34.252Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-65197b371f17690240e4",
-          "file": "atelier.spec.ts",
-          "line": 118,
-          "column": 1
-        },
-        {
-          "title": "PNG has 3200px output and SVG contains vector paths without tools",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1168,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:36.174Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-598d1ac2bd7f4eb7b330",
-          "file": "atelier.spec.ts",
-          "line": 140,
-          "column": 1
-        },
-        {
-          "title": "touch drawing, mobile controls and reduced motion",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 8997,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:37.355Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-f8497bf73cb731b08f3f",
-          "file": "atelier.spec.ts",
-          "line": 167,
-          "column": 1
-        },
-        {
-          "title": "resize redraw, focus loss pauses, no page errors",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 826,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:46.365Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-ca346d43c2141334e231",
-          "file": "atelier.spec.ts",
-          "line": 224,
-          "column": 1
-        },
-        {
-          "title": "direct pen holes, rapid toggles, and dialog focus",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 699,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:47.205Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5e45d29c3e3e9c7583ac-674d317ac7ced36e3517",
-          "file": "atelier.spec.ts",
-          "line": 241,
+          "id": "8c55c0801a27607fa79e-ef360c95fd0363af85d6",
+          "file": "redesign.spec.ts",
+          "line": 109,
           "column": 1
         }
       ]
     },
     {
-      "title": "focus.spec.ts",
-      "file": "focus.spec.ts",
+      "title": "share.spec.ts",
+      "file": "share.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "fullscreen fallback locks scroll, preserves ink, restores position and focus",
+          "title": "native sharing is hidden without image-file sharing support",
           "ok": true,
           "tags": [],
           "tests": [
@@ -393,12 +189,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 707,
+                  "duration": 212,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:47.941Z",
+                  "startTime": "2026-12-12T11:25:39.287Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -406,13 +202,13 @@
               "status": "expected"
             }
           ],
-          "id": "d21847c9dcced81f7ac2-d49edc5bf744c91bf9ee",
-          "file": "focus.spec.ts",
-          "line": 10,
+          "id": "f7c608f214ee45b77db4-561dd4f233c14609a684",
+          "file": "share.spec.ts",
+          "line": 2,
           "column": 1
         },
         {
-          "title": "native fullscreen exits cleanly and rejected requests retain the fallback",
+          "title": "shares the prepared PNG and handles cancellation at 1280px",
           "ok": true,
           "tags": [],
           "tests": [
@@ -427,12 +223,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 561,
+                  "duration": 946,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:48.659Z",
+                  "startTime": "2026-12-12T11:25:39.503Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -440,13 +236,13 @@
               "status": "expected"
             }
           ],
-          "id": "d21847c9dcced81f7ac2-d155a35ce29a61874a9c",
-          "file": "focus.spec.ts",
-          "line": 37,
-          "column": 1
+          "id": "f7c608f214ee45b77db4-74f3b4b8c9b6be6dec1a",
+          "file": "share.spec.ts",
+          "line": 29,
+          "column": 3
         },
         {
-          "title": "focus controls fit portrait, landscape, desktop and orientation changes",
+          "title": "shares the prepared PNG and handles cancellation at 375px",
           "ok": true,
           "tags": [],
           "tests": [
@@ -461,12 +257,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1563,
+                  "duration": 929,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:49.231Z",
+                  "startTime": "2026-12-12T11:25:40.453Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -474,13 +270,55 @@
               "status": "expected"
             }
           ],
-          "id": "d21847c9dcced81f7ac2-5e4ec0fa77bd6197e8f4",
-          "file": "focus.spec.ts",
-          "line": 53,
-          "column": 1
+          "id": "f7c608f214ee45b77db4-5f85e74fc38c464b6ce0",
+          "file": "share.spec.ts",
+          "line": 29,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "tour.spec.ts",
+      "file": "tour.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real UI spotlight, keyboard, focus and resize at 1280px",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1229,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T11:25:41.388Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0c1c5de09969ac240453-9da38135158847816b4e",
+          "file": "tour.spec.ts",
+          "line": 9,
+          "column": 3
         },
         {
-          "title": "touch circles and swipes cannot move the fullscreen drawing surface",
+          "title": "real UI spotlight, keyboard, focus and resize at 375px",
           "ok": true,
           "tags": [],
           "tests": [
@@ -495,12 +333,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1597,
+                  "duration": 1164,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-16T10:09:50.808Z",
+                  "startTime": "2026-12-12T11:25:42.620Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -508,121 +346,19 @@
               "status": "expected"
             }
           ],
-          "id": "d21847c9dcced81f7ac2-5778ab471c8338b38224",
-          "file": "focus.spec.ts",
-          "line": 75,
-          "column": 1
-        },
-        {
-          "title": "contrast persists, strengthens rendered ink, and preserves export colors",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 995,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:52.413Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "d21847c9dcced81f7ac2-45596b3646a3814418c9",
-          "file": "focus.spec.ts",
-          "line": 138,
-          "column": 1
-        },
-        {
-          "title": "10x and 20x close correctly, hide the spinning gear, and restore it on pause",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 6547,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:53.416Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "d21847c9dcced81f7ac2-eb9de352a0bc43b6728d",
-          "file": "focus.spec.ts",
-          "line": 162,
-          "column": 1
-        },
-        {
-          "title": "selection suppression is limited to the interactive table",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 359,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-16T10:09:59.973Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "d21847c9dcced81f7ac2-e2517bb77fd09942026c",
-          "file": "focus.spec.ts",
-          "line": 180,
-          "column": 1
+          "id": "0c1c5de09969ac240453-5a471b7f35f0d729cf5e",
+          "file": "tour.spec.ts",
+          "line": 9,
+          "column": 3
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-16T10:09:04.847Z",
-    "duration": 55623.092000000004,
-    "expected": 16,
+    "startTime": "2026-12-12T11:25:32.473Z",
+    "duration": 11352.899,
+    "expected": 8,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

@@ -1,3 +1,4 @@
+import { icon } from './art';
 /** A fixed drawing surface also works where the browser Fullscreen API is unavailable. */
 export class FocusView {
   active = false;
@@ -60,7 +61,8 @@ export class FocusView {
   }
   private sync(): void {
     this.button.setAttribute('aria-pressed', String(this.active));
-    this.button.textContent = this.active ? '離開全螢幕 ↙' : '全螢幕繪圖 ⛶';
+    this.button.innerHTML = icon('focus');
+    this.button.setAttribute('aria-label', this.active ? '離開全螢幕' : '全螢幕繪圖');
     this.onChange();
   }
 }

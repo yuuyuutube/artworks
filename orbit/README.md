@@ -103,3 +103,15 @@ qa/                 實際瀏覽器截圖與驗證結果
 - Play 的 v1 strokes 與原有 Studio migration 相容；未新增 Phase 03 圖庫、雲端同步或祕密花朵功能。
 
 視覺與測試紀錄見 [REPORT.md](REPORT.md)。
+
+
+## 介面設計（2026-12）
+
+Classic、Play、Studio 共用 `tools/doc/design-language-prompt.md` 的暖灰紙色與 Riso 配色。圖示與小墨角色集中在 `src/art.ts`，對話在 `src/copy.ts`；`src/controls.ts` 提供鍵盤可操作的自訂下拉選單、手機底部選單與確認視窗。作品選集支援按鈕、方向鍵與左右滑動翻頁。既有 TypeScript／Vite 架構與繪圖引擎沿用。
+
+新版介面驗證：`npx playwright test tests/browser/redesign.spec.ts`。
+桌面（1280×800）與手機（375×812）截圖：`node scripts/check-redesign.mjs`，輸出在 `qa/redesign/`。這兩項需先啟動 `npm run dev -- --port 5174`。
+
+「收藏作品」提供原生 PNG 檔案分享；只有 `navigator.share` 與 `navigator.canShare({ files })` 都支援時顯示。圖片會預先準備，分享點擊保留使用者啟用權限，取消分享仍留在收藏視窗。導覽使用實際 UI 聚光框、圓形 NPC 頭像與對話泡泡。
+
+分享與導覽驗證：`npx playwright test tests/browser/share.spec.ts tests/browser/tour.spec.ts tests/browser/redesign.spec.ts`。瀏覽器測試以模擬 Web Share API 驗證檔案、支援偵測及取消／失敗流程。
